@@ -1,0 +1,20 @@
+build/
+build-deb/
+dist/
+
+# só na máquina de quem desenvolve (anotações e cópia da configuração pessoal)
+LEIA-ME.md
+resumos.txt
+config-retroarch/
+tools/copiar-config.sh
+
+# gerados
+__pycache__/
+*.sfc
+*.gb
+*.gba
+*.z64
+*.nds
+*.iso
+*.elf
+*.exe
