@@ -111,6 +111,9 @@ cada botão apertado (e os bits lidos do hardware):
 python3 ferramentas/teste-controle-snes.py "Teste de Controle SNES.sfc"
 ```
 
+Para o **Mega Drive** não há script aqui: use o *6 Button Controller Demo*, homebrew que testa o controle
+de 3 e de 6 botões, disponível em <https://www.romhacking.net/homebrew/126/>.
+
 Precisam do Python 3 com Pillow, do `clang` (para MIPS e ARM) e da fonte de console do Linux
 (`/usr/share/consolefonts/Lat15-VGA8.psf.gz`, do pacote `kbd`). SH-2/SH-4 e 65816/SM83 são montados
 pelos próprios scripts (`sh.py` e os montadores internos). As ROMs não levam código da Nintendo,
