@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(retroarch-menu VERSION 1.13.0 LANGUAGES CXX)
+project(retroarch-menu VERSION 1.13.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -33,3 +33,5 @@ endif()
 
 install(TARGETS retroarch-menu RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES dados/io.github.alexandreafz.retroarchmenu.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+# perfis prontos (teclado por console e controle); o usuário copia para ~/.config/retroarch-menu/
+install(DIRECTORY perfis/ DESTINATION ${CMAKE_INSTALL_DATADIR}/retroarch-menu/perfis)

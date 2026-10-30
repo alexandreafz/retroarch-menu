@@ -46,6 +46,50 @@ sudo apt install ./dist/retroarch-menu_<versão>-1_amd64.deb
 
 O pacote também está nas [Releases](../../releases).
 
+## Perfis prontos de teclado e de controle
+
+A pasta [`perfis/`](perfis) traz perfis para usar na página **Controles** do menu. O pacote Debian
+também os instala em `/usr/share/retroarch-menu/perfis/`.
+
+| Pasta | Conteúdo | Onde colocar |
+|---|---|---|
+| `perfis/teclado/` | um perfil de teclado por console: Mega Drive (1, 2 e 3), Nintendo 64 (1 e 2), PlayStation, Saturn, Dreamcast, PSP, 3DS, Atari 2600, Supermodel e um geral (“Meu teclado”) | `~/.config/retroarch-menu/teclado/` |
+| `perfis/controle/` | perfil do controle **8BitDo Ultimate wireless** (Bluetooth) | `~/.config/retroarch-menu/controle/` |
+
+Para copiar (do pacote instalado; do código-fonte, troque `/usr/share/retroarch-menu/perfis` por `perfis`):
+
+```sh
+mkdir -p ~/.config/retroarch-menu/teclado ~/.config/retroarch-menu/controle
+cp -n /usr/share/retroarch-menu/perfis/teclado/*.cfg  ~/.config/retroarch-menu/teclado/
+cp -n /usr/share/retroarch-menu/perfis/controle/*.cfg ~/.config/retroarch-menu/controle/
+```
+
+(`-n` não substitui perfis seus com o mesmo nome.)
+
+Depois, no menu, página **Controles**:
+
+- **Teclado**: “Restaurar perfil do teclado…” e escolha o console. O perfil troca todas as teclas
+  (jogadores 1 e 2 e atalhos) e vale na próxima vez que o jogo abrir. A aba *Esquemas dos consoles*
+  mostra no desenho do controle qual tecla faz cada botão.
+- **Controle**: ligue o controle e use “Restaurar perfil do controle…”. O perfil só serve para o mesmo
+  modelo de controle (o RetroArch o reconhece pelo fabricante e pelo produto); vale na próxima vez que o
+  RetroArch abrir ou quando o controle for religado.
+
+Os perfis de teclado usam o teclado numérico para os botões e foram feitos num teclado ABNT2
+(no PlayStation, 3DS e Supermodel o analógico direito fica em P, L, Ç e ~). Alguns deixam atalhos do
+RetroArch sem tecla para não haver conflito, por exemplo a pausa (P) e o acelerar (L) no PlayStation.
+
+No PlayStation, os dois analógicos só funcionam com o controle do tipo **DualShock** no núcleo
+PCSX ReARMed. Para isso, crie `config/remaps/PCSX-ReARMed/PCSX-ReARMed.rmp` na pasta de configurações do
+RetroArch com:
+
+```
+input_libretro_device_p1 = "517"
+input_libretro_device_p2 = "517"
+```
+
+O modo analógico liga sozinho nos jogos que o usam, ou com L1 + R1 + Select.
+
 ## ROMs de teste de controle
 
 Em `ferramentas/` há scripts em Python que geram, do zero, ROMs que mostram o controle na tela e acendem
