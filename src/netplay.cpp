@@ -8,6 +8,7 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QDir>
+#include <QEventLoop>
 #include <QFormLayout>
 #include <QGridLayout>
 #include <QGroupBox>
@@ -324,38 +325,66 @@ QWidget *PaginaNetplay::criarSalas() {
     return w;
 }
 
+namespace {
+template <typename Sala>
+QList<Sala> lerSalas(const QByteArray &json) {
+    QList<Sala> salas;
+    const QJsonArray lista = QJsonDocument::fromJson(json).array();
+    for (const QJsonValue &v : lista) {
+        const QJsonObject f = v.toObject().value(QStringLiteral("fields")).toObject();
+        Sala s;
+        s.id = f.value(QStringLiteral("id")).toInteger();
+        s.jogador = f.value(QStringLiteral("username")).toString();
+        s.pais = f.value(QStringLiteral("country")).toString().toUpper();
+        s.jogo = f.value(QStringLiteral("game_name")).toString();
+        s.crc = f.value(QStringLiteral("game_crc")).toString();
+        s.nucleo = f.value(QStringLiteral("core_name")).toString();
+        s.versaoNucleo = f.value(QStringLiteral("core_version")).toString();
+        s.versaoRa = f.value(QStringLiteral("retroarch_version")).toString();
+        s.ip = f.value(QStringLiteral("ip")).toString();
+        s.porta = f.value(QStringLiteral("port")).toInt();
+        s.ipRelay = f.value(QStringLiteral("mitm_ip")).toString();
+        s.portaRelay = f.value(QStringLiteral("mitm_port")).toInt();
+        s.sessao = f.value(QStringLiteral("mitm_session")).toString();
+        s.senha = f.value(QStringLiteral("has_password")).toBool();
+        s.conectavel = f.value(QStringLiteral("connectable")).toBool();
+        salas << s;
+    }
+    return salas;
+}
+const QUrl LOBBY(QStringLiteral("http://lobby.libretro.com/list"));
+} // namespace
+
 void PaginaNetplay::atualizarSalas() {
     m_estadoSalas->setText(tr("Buscando as salas em lobby.libretro.com…"));
-    QNetworkReply *r = m_rede->get(QNetworkRequest(QUrl(QStringLiteral("http://lobby.libretro.com/list"))));
+    QNetworkReply *r = m_rede->get(QNetworkRequest(LOBBY));
     connect(r, &QNetworkReply::finished, this, [this, r] {
         r->deleteLater();
         if (r->error() != QNetworkReply::NoError) {
             m_estadoSalas->setText(tr("Não consegui buscar as salas: %1").arg(r->errorString()));
             return;
         }
-        m_salas.clear();
-        const QJsonArray lista = QJsonDocument::fromJson(r->readAll()).array();
-        for (const QJsonValue &v : lista) {
-            const QJsonObject f = v.toObject().value(QStringLiteral("fields")).toObject();
-            Sala s;
-            s.jogador = f.value(QStringLiteral("username")).toString();
-            s.pais = f.value(QStringLiteral("country")).toString().toUpper();
-            s.jogo = f.value(QStringLiteral("game_name")).toString();
-            s.crc = f.value(QStringLiteral("game_crc")).toString();
-            s.nucleo = f.value(QStringLiteral("core_name")).toString();
-            s.versaoNucleo = f.value(QStringLiteral("core_version")).toString();
-            s.versaoRa = f.value(QStringLiteral("retroarch_version")).toString();
-            s.ip = f.value(QStringLiteral("ip")).toString();
-            s.porta = f.value(QStringLiteral("port")).toInt();
-            s.ipRelay = f.value(QStringLiteral("mitm_ip")).toString();
-            s.portaRelay = f.value(QStringLiteral("mitm_port")).toInt();
-            s.sessao = f.value(QStringLiteral("mitm_session")).toString();
-            s.senha = f.value(QStringLiteral("has_password")).toBool();
-            s.conectavel = f.value(QStringLiteral("connectable")).toBool();
-            m_salas << s;
-        }
+        m_salas = lerSalas<Sala>(r->readAll());
         mostrarSalas();
     });
+}
+
+bool PaginaNetplay::buscarSalas(QList<Sala> &salas, QString *erro) {
+    QNetworkReply *r = m_rede->get(QNetworkRequest(LOBBY));
+    QEventLoop espera;
+    QTimer::singleShot(10000, &espera, &QEventLoop::quit);
+    connect(r, &QNetworkReply::finished, &espera, &QEventLoop::quit);
+    QApplication::setOverrideCursor(Qt::WaitCursor);
+    espera.exec();
+    QApplication::restoreOverrideCursor();
+    r->deleteLater();
+    if (!r->isFinished() || r->error() != QNetworkReply::NoError) {
+        if (erro) *erro = r->isFinished() ? r->errorString() : tr("o servidor não respondeu");
+        r->abort();
+        return false;
+    }
+    salas = lerSalas<Sala>(r->readAll());
+    return true;
 }
 
 void PaginaNetplay::mostrarSalas() {
@@ -393,9 +422,9 @@ void PaginaNetplay::mostrarSalas() {
 }
 
 QString PaginaNetplay::acharCore(const QString &nomeNucleo) const {
+    // Tem de ser o mesmo núcleo: "Genesis Plus GX" não é o "Genesis Plus GX Wide".
     for (const Core &c : Ra::cores())
-        if (c.nome.compare(nomeNucleo, Qt::CaseInsensitive) == 0 || c.exibicao.contains(nomeNucleo, Qt::CaseInsensitive))
-            return c.arquivo;
+        if (c.nome.compare(nomeNucleo, Qt::CaseInsensitive) == 0) return c.arquivo;
     return {};
 }
 
@@ -419,7 +448,24 @@ QString PaginaNetplay::acharJogo(const QString &nome) {
 void PaginaNetplay::entrarNaSala() {
     const int linha = m_tabela->currentRow();
     if (linha < 0) return;
-    const Sala s = m_salas.value(m_tabela->item(linha, 0)->data(Qt::UserRole).toInt());
+    Sala s = m_salas.value(m_tabela->item(linha, 0)->data(Qt::UserRole).toInt());
+    // A lista pode estar velha: a sala tem de continuar aberta (e a sessão do relay pode ter mudado).
+    QList<Sala> agora;
+    QString erro;
+    if (buscarSalas(agora, &erro)) {
+        bool aberta = false;
+        for (const Sala &a : std::as_const(agora))
+            if (a.id == s.id) {
+                s = a;
+                aberta = true;
+            }
+        m_salas = agora;
+        mostrarSalas();
+        if (!aberta) {
+            QMessageBox::information(this, tr("Netplay"), tr("A sala de %1 (%2) já fechou.").arg(s.jogador, s.jogo));
+            return;
+        }
+    }
     const QString core = acharCore(s.nucleo);
     if (core.isEmpty()) {
         QMessageBox::information(this, tr("Netplay"), tr("O núcleo “%1” não está instalado. Instale-o na página Núcleos.").arg(s.nucleo));

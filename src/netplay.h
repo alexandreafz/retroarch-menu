@@ -53,6 +53,7 @@ private:
     struct Sala {
         QString jogador, pais, jogo, crc, nucleo, versaoNucleo, versaoRa, ip, ipRelay, sessao;
         int porta = 0, portaRelay = 0;
+        qint64 id = 0;
         bool senha = false, conectavel = false;
     };
     struct Partida {   // anunciada na rede local
@@ -67,6 +68,8 @@ private:
     QWidget *criarRedeLocal();
     void lerAjustes();
     void atualizarSalas();
+    /** Busca a lista de salas e espera (até 10 s); devolve false se não conseguiu. */
+    bool buscarSalas(QList<Sala> &salas, QString *erro = nullptr);
     void mostrarSalas();
     void entrarNaSala();
     void procurarNaRede();
