@@ -62,6 +62,8 @@ private:
         bool senha = false;
     };
 
+    /** Liga/desliga a página (padrão: desligado); desligado, nada de netplay acontece pelo menu. */
+    void ligar(bool ativo);
     QWidget *criarAjustes();
     QWidget *criarSalas();
     QWidget *criarHospedar();
@@ -82,6 +84,9 @@ private:
     QString acharCore(const QString &nomeNucleo) const;
     QStringList argsApelido() const;
 
+    QPushButton *m_ligar;
+    QLabel *m_avisoLigar;
+    QWidget *m_conteudo;
     // ajustes
     QLineEdit *m_apelido, *m_senha, *m_senhaAssistir, *m_relayProprio;
     QSpinBox *m_porta, *m_maximo;

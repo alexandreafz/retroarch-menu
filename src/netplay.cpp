@@ -8,6 +8,8 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QDir>
+#include <QFile>
+#include <QSettings>
 #include <QEventLoop>
 #include <QFormLayout>
 #include <QGridLayout>
@@ -68,6 +70,21 @@ bool redeDeCasa(const QNetworkInterface &i) {
     const QString n = i.name();
     return (i.flags() & QNetworkInterface::IsUp) && !n.startsWith(QLatin1String("virbr")) && !n.startsWith(QLatin1String("docker"))
            && !n.startsWith(QLatin1String("br-")) && !n.startsWith(QLatin1String("veth"));
+}
+
+/** Há um RetroArch aberto hospedando ou conectado (aberto com --host/--connect)? */
+bool emPartida() {
+    const QStringList procs = QDir(QStringLiteral("/proc")).entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+    for (const QString &pid : procs) {
+        if (!pid.front().isDigit()) continue;
+        QFile f(QStringLiteral("/proc/%1/cmdline").arg(pid));
+        if (!f.open(QIODevice::ReadOnly)) continue;
+        const QList<QByteArray> args = f.readAll().split('\0');
+        if (args.isEmpty() || !args[0].endsWith("retroarch")) continue;
+        for (const QByteArray &a : args)
+            if (a == "--host" || a == "-H" || a.startsWith("--connect") || a == "-C") return true;
+    }
+    return false;
 }
 
 bool vazio(const QString &v) { return v.isEmpty() || v == QLatin1String("nul"); }
@@ -156,14 +173,53 @@ QString EscolhaJogo::core() const { return m_cores->currentData().toString(); }
 // ---------------------------------------------------------------- página
 
 PaginaNetplay::PaginaNetplay(QWidget *pai) : QWidget(pai) {
-    auto *lay = new QVBoxLayout(this);
+    auto *externo = new QVBoxLayout(this);
+    auto *topo = new QHBoxLayout;
+    m_ligar = new QPushButton;
+    m_ligar->setCheckable(true);
+    m_ligar->setMinimumHeight(40);
+    m_avisoLigar = new QLabel;
+    m_avisoLigar->setWordWrap(true);
+    topo->addWidget(m_ligar);
+    topo->addWidget(m_avisoLigar, 1);
+    externo->addLayout(topo);
+
+    m_conteudo = new QWidget;
+    auto *lay = new QVBoxLayout(m_conteudo);
+    lay->setContentsMargins(0, 0, 0, 0);
     lay->addWidget(criarAjustes());
     auto *abas = new QTabWidget;
     abas->addTab(criarSalas(), QIcon::fromTheme(QStringLiteral("network-workgroup")), tr("Salas públicas (internet)"));
     abas->addTab(criarHospedar(), QIcon::fromTheme(QStringLiteral("network-server")), tr("Hospedar"));
     abas->addTab(criarRedeLocal(), QIcon::fromTheme(QStringLiteral("network-wired")), tr("Rede local (LAN)"));
     lay->addWidget(abas, 1);
+    externo->addWidget(m_conteudo, 1);
     lerAjustes();
+
+    connect(m_ligar, &QPushButton::toggled, this, [this](bool ativo) {
+        QSettings().setValue(QStringLiteral("netplay/ativo"), ativo);
+        ligar(ativo);
+        if (!ativo && emPartida())
+            QMessageBox::information(this, tr("Netplay"),
+                                     tr("O RetroArch aberto agora está numa partida de netplay: ela continua até você fechar o jogo."));
+    });
+    const QSignalBlocker b(m_ligar);
+    m_ligar->setChecked(QSettings().value(QStringLiteral("netplay/ativo"), false).toBool());
+    ligar(m_ligar->isChecked());
+}
+
+void PaginaNetplay::ligar(bool ativo) {
+    m_ligar->setIcon(QIcon::fromTheme(ativo ? QStringLiteral("network-connect") : QStringLiteral("network-disconnect")));
+    m_ligar->setText(ativo ? tr("Netplay ligado (clique para desligar)") : tr("Netplay desligado (clique para ligar)"));
+    m_avisoLigar->setText(ativo ? tr("O menu pode buscar salas, hospedar e entrar em partidas.")
+                                : tr("Desligado, o menu não busca salas, não hospeda, não entra em partidas e não procura "
+                                     "na rede. O RetroArch só abre a porta do netplay quando hospeda."));
+    m_conteudo->setEnabled(ativo);
+    if (!ativo && m_udp) {
+        m_udp->deleteLater();
+        m_udp = nullptr;
+    }
+    if (ativo && isVisible() && m_salas.isEmpty()) atualizarSalas();
 }
 
 QWidget *PaginaNetplay::criarAjustes() {
@@ -254,6 +310,7 @@ QStringList PaginaNetplay::argsApelido() const {
 
 void PaginaNetplay::mostrar() {
     lerAjustes();
+    if (!m_ligar->isChecked()) return;
     m_jogoHospedar->recarregar();
     m_jogoLan->recarregar();
     QStringList ips;
@@ -356,6 +413,7 @@ const QUrl LOBBY(QStringLiteral("http://lobby.libretro.com/list"));
 } // namespace
 
 void PaginaNetplay::atualizarSalas() {
+    if (!m_ligar->isChecked()) return;
     m_estadoSalas->setText(tr("Buscando as salas em lobby.libretro.com…"));
     QNetworkReply *r = m_rede->get(QNetworkRequest(LOBBY));
     connect(r, &QNetworkReply::finished, this, [this, r] {
@@ -446,6 +504,7 @@ QString PaginaNetplay::acharJogo(const QString &nome) {
 }
 
 void PaginaNetplay::entrarNaSala() {
+    if (!m_ligar->isChecked()) return;
     const int linha = m_tabela->currentRow();
     if (linha < 0) return;
     Sala s = m_salas.value(m_tabela->item(linha, 0)->data(Qt::UserRole).toInt());
@@ -541,6 +600,7 @@ QWidget *PaginaNetplay::criarHospedar() {
 }
 
 void PaginaNetplay::hospedar() {
+    if (!m_ligar->isChecked()) return;
     if (m_jogoHospedar->jogo().isEmpty() || m_jogoHospedar->core().isEmpty()) {
         QMessageBox::information(this, tr("Netplay"), tr("Escolha o jogo e o núcleo."));
         return;
@@ -550,6 +610,7 @@ void PaginaNetplay::hospedar() {
 }
 
 void PaginaNetplay::hospedarAberto() {
+    if (!m_ligar->isChecked()) return;
     if (!Ra::status().temJogo()) {
         QMessageBox::information(this, tr("Netplay"), tr("Não há jogo aberto no RetroArch. Use “Abrir e hospedar”."));
         return;
@@ -610,6 +671,7 @@ QWidget *PaginaNetplay::criarRedeLocal() {
 }
 
 void PaginaNetplay::procurarNaRede() {
+    if (!m_ligar->isChecked()) return;
     // Porta só enquanto espera as respostas: fecha depois dos 2 s.
     delete m_udp;
     m_udp = new QUdpSocket(this);
@@ -671,6 +733,7 @@ void PaginaNetplay::lerRespostas() {
 }
 
 void PaginaNetplay::entrarNaRede() {
+    if (!m_ligar->isChecked()) return;
     const QString ip = m_ip->text().trimmed();
     if (ip.isEmpty()) {
         QMessageBox::information(this, tr("Netplay"), tr("Escolha uma partida achada ou digite o endereço de quem hospeda."));

@@ -29,7 +29,8 @@ O menu conversa com o RetroArch pelos comandos de rede (UDP 55355) e pelos arqui
     configurados da pistola (esquerdo atira, meio recarrega e direito é o Start, fixos); por isso o menu
     abre os jogos com pistola pelo X11 (XWayland: `flatpak run --nosocket=wayland`).
 - **Núcleos**: instalar, atualizar e remover núcleos do buildbot do libretro.
-- **Netplay**: jogar pela internet ou pela rede local. Ajustes de apelido, porta, senhas, número de jogadores,
+- **Netplay**: jogar pela internet ou pela rede local. Começa **desligado**: um botão no alto liga e desliga a
+  página (desligada, o menu não busca salas, não hospeda, não entra em partidas e não procura na rede). Ajustes de apelido, porta, senhas, número de jogadores,
   anúncio na lista pública, servidor de retransmissão (relay: São Paulo, Nova York, Madri, Cingapura ou outro)
   e UPnP. Três abas: *Salas públicas* (lista de `lobby.libretro.com`, com busca; ao entrar, o menu acha o
   mesmo jogo nos recentes ou na pasta de jogos e o núcleo certo), *Hospedar* (o jogo aberto, sem fechá-lo,
