@@ -197,15 +197,14 @@ PaginaNetplay::PaginaNetplay(QWidget *pai) : QWidget(pai) {
     lerAjustes();
 
     connect(m_ligar, &QPushButton::toggled, this, [this](bool ativo) {
-        QSettings().setValue(QStringLiteral("netplay/ativo"), ativo);
         ligar(ativo);
         if (!ativo && emPartida())
             QMessageBox::information(this, tr("Netplay"),
                                      tr("O RetroArch aberto agora está numa partida de netplay: ela continua até você fechar o jogo."));
     });
-    const QSignalBlocker b(m_ligar);
-    m_ligar->setChecked(QSettings().value(QStringLiteral("netplay/ativo"), false).toBool());
-    ligar(m_ligar->isChecked());
+    // Sempre começa desligado: ligar vale só enquanto o menu está aberto.
+    QSettings().remove(QStringLiteral("netplay/ativo"));
+    ligar(false);
 }
 
 void PaginaNetplay::ligar(bool ativo) {

@@ -62,7 +62,7 @@ private:
         bool senha = false;
     };
 
-    /** Liga/desliga a página (padrão: desligado); desligado, nada de netplay acontece pelo menu. */
+    /** Liga/desliga a página; o menu sempre abre com ela desligada. Desligado, nada de netplay acontece pelo menu. */
     void ligar(bool ativo);
     QWidget *criarAjustes();
     QWidget *criarSalas();
