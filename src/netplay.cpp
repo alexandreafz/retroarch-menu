@@ -610,11 +610,11 @@ QWidget *PaginaNetplay::criarRedeLocal() {
 }
 
 void PaginaNetplay::procurarNaRede() {
-    if (!m_udp) {
-        m_udp = new QUdpSocket(this);
-        m_udp->bind(QHostAddress::AnyIPv4, 0);
-        connect(m_udp, &QUdpSocket::readyRead, this, &PaginaNetplay::lerRespostas);
-    }
+    // Porta só enquanto espera as respostas: fecha depois dos 2 s.
+    delete m_udp;
+    m_udp = new QUdpSocket(this);
+    m_udp->bind(QHostAddress::AnyIPv4, 0);
+    connect(m_udp, &QUdpSocket::readyRead, this, &PaginaNetplay::lerRespostas);
     m_partidas.clear();
     m_achadas->clear();
     QByteArray pergunta(4, '\0');
@@ -630,7 +630,11 @@ void PaginaNetplay::procurarNaRede() {
         }
     for (const QHostAddress &d : std::as_const(destinos)) m_udp->writeDatagram(pergunta, d, PORTA_DESCOBERTA);
     m_estadoLan->setText(tr("Procurando…"));
-    QTimer::singleShot(2000, this, [this] {
+    QTimer::singleShot(2000, this, [this, socket = m_udp] {
+        if (socket == m_udp) {
+            m_udp->deleteLater();
+            m_udp = nullptr;
+        }
         m_estadoLan->setText(m_partidas.isEmpty()
             ? tr("Nenhuma partida achada. Quem hospeda tem de estar com o jogo aberto e hospedando; "
                  "se não aparecer, digite o endereço abaixo.")
