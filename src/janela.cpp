@@ -1,6 +1,7 @@
 #include "janela.h"
 #include "atalho.h"
 #include "controles.h"
+#include "netplay.h"
 #include "nucleos.h"
 
 #include <QApplication>
@@ -46,21 +47,6 @@ QPushButton *botao(const QString &texto, const QString &icone) {
 }
 
 QString nomeJogo(const QString &caminho) { return QFileInfo(caminho).completeBaseName(); }
-
-/** Extensão que conta para escolher o core (para .zip, a do primeiro arquivo de dentro). */
-QString extensaoDoJogo(const QString &caminho) {
-    QString ext = QFileInfo(caminho).suffix().toLower();
-    if (ext == QLatin1String("zip")) {
-        QProcess p;
-        p.start(QStringLiteral("unzip"), {QStringLiteral("-Z1"), caminho});
-        if (p.waitForFinished(3000)) {
-            const QStringList dentro = QString::fromLocal8Bit(p.readAllStandardOutput()).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
-            for (const QString &d : dentro)
-                if (!d.endsWith(QLatin1Char('/'))) return QFileInfo(d).suffix().toLower();
-        }
-    }
-    return ext;
-}
 
 QPixmap miniatura(const QString &png, const QSize &tam, const QString &texto) {
     QPixmap p(tam);
@@ -110,6 +96,7 @@ Janela::Janela(QWidget *pai) : QMainWindow(pai) {
         {tr("Filtros"), QStringLiteral("color-management")},
         {tr("Controles"), QStringLiteral("input-gaming")},
         {tr("Núcleos"), QStringLiteral("preferences-plugin")},
+        {tr("Netplay"), QStringLiteral("network-workgroup")},
         {tr("Opções"), QStringLiteral("configure")},
     };
     for (const auto &i : itens) new QListWidgetItem(QIcon::fromTheme(i.second), i.first, menu);
@@ -121,6 +108,9 @@ Janela::Janela(QWidget *pai) : QMainWindow(pai) {
     connect(m_controles, &PaginaControles::teclasMudaram, this, &Janela::atualizarTeclas);
     m_paginas->addWidget(m_nucleos = new PaginaNucleos);
     connect(m_nucleos, &PaginaNucleos::nucleosMudaram, this, &Janela::atualizarFiltrosDeJogos);
+    m_paginas->addWidget(m_netplay = new PaginaNetplay);
+    connect(m_netplay, &PaginaNetplay::jogar, this,
+            [this](const QString &jogo, const QString &core, const QStringList &extras) { jogar(jogo, core, -2, extras); });
     m_paginas->addWidget(criarPaginaOpcoes());
     connect(menu, &QListWidget::currentRowChanged, m_paginas, &QStackedWidget::setCurrentIndex);
     connect(menu, &QListWidget::currentRowChanged, this, [this](int i) {
@@ -128,6 +118,7 @@ Janela::Janela(QWidget *pai) : QMainWindow(pai) {
         if (i == 2) atualizarSlots();
         if (i == 4) m_controles->recarregar();
         if (i == 5) m_nucleos->mostrar();
+        if (i == 6) m_netplay->mostrar();
     });
 
     atualizarTeclas();
@@ -528,7 +519,7 @@ void Janela::escolherCores(const QString &jogo, const QString &corePreferido) {
     m_jogoEscolhido = jogo;
     m_cores->clear();
     const QList<Core> todos = Ra::cores();
-    const QString ext = extensaoDoJogo(jogo);
+    const QString ext = Ra::extensaoDoJogo(jogo);
     QList<Core> servem;
     for (const Core &c : todos)  // sem .info (ex.: supermodel no flatpak) não se sabe as extensões: entra também
         if (c.extensoes.contains(ext) || c.extensoes.isEmpty()) servem << c;
@@ -543,7 +534,7 @@ void Janela::escolherCores(const QString &jogo, const QString &corePreferido) {
     }
 }
 
-void Janela::jogar(const QString &jogo, const QString &core, int slotParaCarregar) {
+void Janela::jogar(const QString &jogo, const QString &core, int slotParaCarregar, const QStringList &extras) {
     if (Ra::processoAberto()) {
         if (m_status.temJogo()) {
             const auto r = QMessageBox::question(this, windowTitle(),
@@ -559,7 +550,7 @@ void Janela::jogar(const QString &jogo, const QString &core, int slotParaCarrega
         }
     }
     QSettings().setValue(QStringLiteral("cores/") + QFileInfo(jogo).absolutePath(), core);
-    if (!Ra::abrir(core, jogo)) {
+    if (!Ra::abrir(core, jogo, extras)) {
         QMessageBox::warning(this, windowTitle(), tr("Não consegui abrir o RetroArch."));
         return;
     }

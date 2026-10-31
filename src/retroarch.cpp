@@ -684,10 +684,25 @@ bool precisaX11(const QString &core, const QString &jogo) {
     return jogosComPistolaSaturn().contains(QFileInfo(jogo).completeBaseName());
 }
 
-bool abrir(const QString &core, const QString &jogo) {
+QString extensaoDoJogo(const QString &caminho) {
+    QString ext = QFileInfo(caminho).suffix().toLower();
+    if (ext == QLatin1String("zip")) {
+        QProcess p;
+        p.start(QStringLiteral("unzip"), {QStringLiteral("-Z1"), caminho});
+        if (p.waitForFinished(3000)) {
+            const QStringList dentro = QString::fromLocal8Bit(p.readAllStandardOutput()).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+            for (const QString &d : dentro)
+                if (!d.endsWith(QLatin1Char('/'))) return QFileInfo(d).suffix().toLower();
+        }
+    }
+    return ext;
+}
+
+bool abrir(const QString &core, const QString &jogo, const QStringList &extras) {
     prepararComandos();
     QStringList args{QStringLiteral("--config"), arquivoCfg(), QStringLiteral("--appendconfig"), arquivoExtra()};
     if (!core.isEmpty() && !jogo.isEmpty()) args << QStringLiteral("-L") << core << jogo;
+    args << extras;
     const bool x11 = precisaX11(core, jogo);
     QProcess p;
     p.setWorkingDirectory(QDir::homePath());

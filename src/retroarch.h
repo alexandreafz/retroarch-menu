@@ -166,8 +166,13 @@ bool apagarHistorico(const QString &jogo = {}, const QString &core = {});
  * configurados da pistola (esquerdo atira, meio recarrega e direito é o Start, fixos).
  */
 bool precisaX11(const QString &core, const QString &jogo);
-/** Abre o RetroArch (com jogo, se core e jogo não forem vazios), sempre com --config da pasta escolhida. */
-bool abrir(const QString &core = {}, const QString &jogo = {});
+/**
+ * Abre o RetroArch (com jogo, se core e jogo não forem vazios), sempre com --config da pasta escolhida.
+ * extras: mais argumentos, ex.: netplay ("--host", "--connect", "--port"…).
+ */
+bool abrir(const QString &core = {}, const QString &jogo = {}, const QStringList &extras = {});
+/** Extensão que conta para escolher o núcleo (para .zip, a do primeiro arquivo de dentro). */
+QString extensaoDoJogo(const QString &caminho);
 /** Fecha o RetroArch (o save automático é feito por ele) e espera o processo sumir. */
 bool fechar(int esperaMs = 8000);
 

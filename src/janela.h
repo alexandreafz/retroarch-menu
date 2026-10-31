@@ -5,6 +5,7 @@
 #include <QMainWindow>
 
 class PaginaControles;
+class PaginaNetplay;
 class PaginaNucleos;
 class QComboBox;
 class QFileSystemModel;
@@ -50,7 +51,7 @@ private:
 
     /** Jogo aberto agora (ou o último do histórico): caminho e core. */
     bool jogoAtual(QString &jogo, Core &core) const;
-    void jogar(const QString &jogo, const QString &core, int slotParaCarregar = -2);
+    void jogar(const QString &jogo, const QString &core, int slotParaCarregar = -2, const QStringList &extras = {});
     void reabrirJogo();
     void comandoNoJogo(const QString &cmd, const QString &aviso);
     /** O botão mostra a tecla do RetroArch (chave do retroarch.cfg) e a tecla aciona o botão. */
@@ -97,6 +98,7 @@ private:
 
     PaginaControles *m_controles;
     PaginaNucleos *m_nucleos;
+    PaginaNetplay *m_netplay = nullptr;
     void atualizarFiltrosDeJogos();
 
     // Opções
