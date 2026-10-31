@@ -1,5 +1,6 @@
 #include "controles.h"
 #include "esquemas.h"
+#include "pistola.h"
 #include "retroarch.h"
 
 #include <QCheckBox>
@@ -296,6 +297,10 @@ const QList<Acao> ATALHOS = {
     {"screenshot", "Captura de tela"},
 };
 
+const QList<Acao> PISTOLA = {
+    {"gun_trigger", "Gatilho"}, {"gun_offscreen_shot", "Recarregar"}, {"gun_start", "Start"},
+};
+
 bool vazio(const QString &v) { return v.isEmpty() || v == QLatin1String("nul"); }
 
 /** Nome da ação para mostrar ao usuário ("input_exit_emulator" -> "Sair do RetroArch"). */
@@ -306,6 +311,10 @@ QString rotuloDaChave(const QString &chave) {
                 return QObject::tr("Jogador %1: %2").arg(j).arg(QObject::tr(a.rotulo));
     for (const Acao &a : ATALHOS)
         if (chave == QStringLiteral("input_") + QLatin1String(a.id)) return QObject::tr(a.rotulo);
+    for (const Acao &a : PISTOLA)
+        for (int j = 1; j <= 2; ++j)
+            if (chave == QStringLiteral("input_player%1_").arg(j) + QLatin1String(a.id))
+                return QObject::tr("Jogador %1: pistola, %2").arg(j).arg(QObject::tr(a.rotulo).toLower());
     return chave.mid(6);   // sem "input_"
 }
 
@@ -378,6 +387,10 @@ QString textoControle(const QString &btn, const QString &eixo) {
 
 } // namespace
 
+QString rotuloDaAcao(const QString &chave) { return rotuloDaChave(chave); }
+
+QString textoDoControle(const QString &btn, const QString &eixo) { return textoControle(btn, eixo); }
+
 PaginaControles::PaginaControles(QWidget *pai) : QWidget(pai) {
     auto *externo = new QVBoxLayout(this);
     externo->setContentsMargins(0, 0, 0, 0);
@@ -386,6 +399,7 @@ PaginaControles::PaginaControles(QWidget *pai) : QWidget(pai) {
     auto *atual = new QWidget;
     abas->addTab(atual, tr("Configuração atual"));
     abas->addTab(new PaginaEsquemas, tr("Esquemas dos consoles"));
+    abas->addTab(new PaginaPistola, tr("Pistola (Saturn)"));
     auto *lay = new QVBoxLayout(atual);
     m_grupo = new QComboBox;
     m_grupo->addItems({tr("Jogador 1"), tr("Jogador 2"), tr("Atalhos (teclas de função)")});

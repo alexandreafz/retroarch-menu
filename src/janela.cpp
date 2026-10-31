@@ -24,6 +24,9 @@
 #include <QRegularExpression>
 #include <QPushButton>
 #include <QSettings>
+#include <QTreeWidgetItemIterator>
+#include <QSet>
+#include <QScrollBar>
 #include <QShortcut>
 #include <QStackedWidget>
 #include <QStatusBar>
@@ -617,10 +620,14 @@ QWidget *Janela::criarPaginaSaves() {
     registrarTecla(m_salvar, tr("Salvar neste slot"), QStringLiteral("input_save_state"));
     registrarTecla(m_carregar, tr("Carregar este slot"), QStringLiteral("input_load_state"));
     m_apagar = botao(tr("Apagar"), QStringLiteral("edit-delete"));
+    m_apagar->setToolTip(tr("Apaga o save escolhido (também o automático)."));
+    auto *apagarTodos = botao(tr("Apagar todos os saves…"), QStringLiteral("edit-clear-all"));
+    apagarTodos->setToolTip(tr("Apaga todos os saves deste jogo neste núcleo: os slots e o automático."));
     linha->addWidget(m_salvar);
     linha->addWidget(m_carregar);
     linha->addStretch(1);
     linha->addWidget(m_apagar);
+    linha->addWidget(apagarTodos);
     lay->addLayout(linha);
 
     auto slotEscolhido = [this]() -> int {
@@ -632,7 +639,7 @@ QWidget *Janela::criarPaginaSaves() {
         const bool existe = s > -2 && QFileInfo::exists(m_slots->currentItem()->data(Qt::UserRole + 1).toString());
         m_salvar->setEnabled(m_status.temJogo() && s >= 0);
         m_carregar->setEnabled(existe);
-        m_apagar->setEnabled(existe && s >= 0);
+        m_apagar->setEnabled(existe);
     });
     connect(m_salvar, &QPushButton::clicked, this, [=] {
         const int s = slotEscolhido();
@@ -667,13 +674,44 @@ QWidget *Janela::criarPaginaSaves() {
         if (jogoAtual(jogo, core)) jogar(jogo, core.arquivo, s);
     });
     connect(m_slots, &QListWidget::itemActivated, m_carregar, &QPushButton::click);
+    // Com o jogo aberto, o RetroArch grava o save automático de novo quando o jogo fecha.
+    const auto avisoAutomatico = [this] {
+        return m_status.temJogo() && Ra::valor(QStringLiteral("savestate_auto_save")) == QLatin1String("true")
+            ? tr("\n\nO jogo está aberto: ao fechar, o RetroArch grava um save automático novo. "
+                 "Para começar do zero, feche o jogo e apague depois.")
+            : QString();
+    };
     connect(m_apagar, &QPushButton::clicked, this, [=] {
         const int s = slotEscolhido();
-        if (s < 0) return;
-        if (QMessageBox::question(this, windowTitle(), tr("Apagar o save do slot %1?").arg(s)) != QMessageBox::Yes) return;
+        if (s < -1) return;
+        const QString pergunta = s < 0 ? tr("Apagar o save automático? O jogo vai abrir do começo.") + avisoAutomatico()
+                                       : tr("Apagar o save do slot %1?").arg(s);
+        if (QMessageBox::question(this, windowTitle(), pergunta) != QMessageBox::Yes) return;
         const QString arq = m_slots->currentItem()->data(Qt::UserRole + 1).toString();
         QFile::remove(arq);
         QFile::remove(arq + QStringLiteral(".png"));
+        atualizarSlots();
+    });
+    connect(apagarTodos, &QPushButton::clicked, this, [=] {
+        QStringList arquivos;
+        for (int i = 0; i < m_slots->count(); ++i) {
+            const QString arq = m_slots->item(i)->data(Qt::UserRole + 1).toString();
+            if (QFileInfo::exists(arq)) arquivos << arq;
+        }
+        if (arquivos.isEmpty()) {
+            QMessageBox::information(this, windowTitle(), tr("Este jogo não tem saves."));
+            return;
+        }
+        if (QMessageBox::question(this, windowTitle(),
+                                  tr("Apagar todos os %n save(s) deste jogo (slots e automático)? Não dá para desfazer.", "",
+                                     int(arquivos.size()))
+                                      + avisoAutomatico())
+            != QMessageBox::Yes)
+            return;
+        for (const QString &arq : std::as_const(arquivos)) {
+            QFile::remove(arq);
+            QFile::remove(arq + QStringLiteral(".png"));
+        }
         atualizarSlots();
     });
     return w;
@@ -796,8 +834,8 @@ QWidget *Janela::criarPaginaFiltros() {
         const QString nome = it->text(0);
         Ra::definirShader(it->data(0, Qt::UserRole).toString());
         m_barra->setText(tr("Shader: %1").arg(nome));
-        // Refaz a lista depois: o item clicado ainda está em uso pela árvore neste momento.
-        QTimer::singleShot(0, this, &Janela::preencherShaders);
+        // Não refaz a lista: a seleção e as pastas abertas ficam como estão para testar o próximo.
+        marcarShaderAtual();
     };
     connect(usarShader, &QPushButton::clicked, this, aplicarShader);
     connect(m_shaders, &QTreeWidget::itemActivated, this, [=](QTreeWidgetItem *it) {
@@ -808,7 +846,8 @@ QWidget *Janela::criarPaginaFiltros() {
         if (!it) return;
         const QString f = it->data(Qt::UserRole).toString();
         Ra::definir({{QStringLiteral("video_filter"), f.isEmpty() ? QString() : Ra::paraFlatpak(f)}});
-        QTimer::singleShot(0, this, &Janela::preencherFiltros);
+        marcarFiltroAtual();   // sem refazer a lista: a seleção e a rolagem ficam
+        marcarShaderAtual();   // o aviso de filtro ligado, na aba Shaders
         if (m_status.temJogo()
             && QMessageBox::question(this, windowTitle(), tr("Reabrir o jogo agora para usar o filtro?\n"
                                                              "O ponto em que você está fica no save automático."))
@@ -847,9 +886,36 @@ QWidget *Janela::criarPaginaFiltros() {
     return abas;
 }
 
-void Janela::preencherShaders() {
+void Janela::marcarShaderAtual() {
     const QString atual = Ra::shaderAtual();
-    m_shaderAtual->setText(tr("Atual: <b>%1</b>").arg(atual.isEmpty() ? tr("nenhum") : QFileInfo(atual).completeBaseName()));
+    QString texto = tr("Atual: <b>%1</b> (em negrito na lista)")
+                        .arg(atual.isEmpty() ? tr("nenhum") : QFileInfo(atual).completeBaseName());
+    // O filtro de vídeo (CPU) soma com o shader: avisa aqui para não parecer que o shader não saiu.
+    const QString filtro = Ra::filtroAtual();
+    if (!filtro.isEmpty())
+        texto += tr("<br>Também há um filtro de vídeo ligado: <b>%1</b> (aba “Filtros de vídeo”; muda ao reabrir o jogo).")
+                     .arg(QFileInfo(filtro).completeBaseName().replace(QLatin1Char('_'), QLatin1Char(' ')).toHtmlEscaped());
+    m_shaderAtual->setText(texto);
+    const QString canonico = atual.isEmpty() ? QString() : QFileInfo(atual).canonicalFilePath();
+    for (QTreeWidgetItemIterator it(m_shaders); *it; ++it) {
+        const QVariant d = (*it)->data(0, Qt::UserRole);
+        if (!d.isValid()) continue;   // pasta
+        const QString f = d.toString();
+        const bool emUso = f.isEmpty() ? atual.isEmpty() : !canonico.isEmpty() && QFileInfo(f).canonicalFilePath() == canonico;
+        QFont fonte = (*it)->font(0);
+        if (fonte.bold() == emUso) continue;
+        fonte.setBold(emUso);
+        (*it)->setFont(0, fonte);
+    }
+}
+
+void Janela::preencherShaders() {
+    // Guarda as pastas abertas e a rolagem para refazer a lista sem perder o lugar.
+    const bool primeiraVez = m_shaders->topLevelItemCount() == 0;
+    QSet<QString> abertas;
+    for (int i = 0; i < m_shaders->topLevelItemCount(); ++i)
+        if (m_shaders->topLevelItem(i)->isExpanded()) abertas.insert(m_shaders->topLevelItem(i)->text(0));
+    const int rolagem = m_shaders->verticalScrollBar()->value();
     const QStringList favs = QSettings().value(QStringLiteral("favoritos/shaders")).toStringList();
     const QString selecionado = m_shaders->currentItem() ? m_shaders->currentItem()->data(0, Qt::UserRole).toString()
                                                          : QStringLiteral("-");
@@ -902,11 +968,18 @@ void Janela::preencherShaders() {
         vazio->setFlags(Qt::ItemIsEnabled);
     }
     grupoFav->setExpanded(true);
-    if (escolher) {
-        m_shaders->setCurrentItem(escolher);
-        m_shaders->scrollToItem(escolher);
-    }
+    if (escolher) m_shaders->setCurrentItem(escolher);
     emit m_buscaShader->textChanged(m_buscaShader->text());
+    if (!primeiraVez && m_buscaShader->text().isEmpty())
+        for (int i = 0; i < m_shaders->topLevelItemCount(); ++i)
+            m_shaders->topLevelItem(i)->setExpanded(abertas.contains(m_shaders->topLevelItem(i)->text(0)));
+    if (escolher && escolher->parent()) escolher->parent()->setExpanded(true);
+    if (primeiraVez) {
+        if (escolher) m_shaders->scrollToItem(escolher);
+    } else {
+        m_shaders->verticalScrollBar()->setValue(rolagem);
+    }
+    marcarShaderAtual();
     atualizarBotoesFavorito();
 }
 
@@ -924,9 +997,24 @@ void Janela::atualizarBotoesFavorito() {
     m_favFiltro->setText(favF.contains(chaveF) ? tr("Tirar dos favoritos") : tr("Favoritar"));
 }
 
-void Janela::preencherFiltros() {
+void Janela::marcarFiltroAtual() {
     const QString atual = Ra::filtroAtual();
-    m_filtroAtual->setText(tr("Atual: <b>%1</b>").arg(atual.isEmpty() ? tr("nenhum") : QFileInfo(atual).completeBaseName()));
+    m_filtroAtual->setText(tr("Atual: <b>%1</b> (em negrito na lista)")
+                               .arg(atual.isEmpty() ? tr("nenhum") : QFileInfo(atual).completeBaseName()));
+    const QString canonico = atual.isEmpty() ? QString() : QFileInfo(atual).canonicalFilePath();
+    for (int i = 0; i < m_filtros->count(); ++i) {
+        QListWidgetItem *it = m_filtros->item(i);
+        const QString f = it->data(Qt::UserRole).toString();
+        const bool emUso = f.isEmpty() ? atual.isEmpty() : !canonico.isEmpty() && QFileInfo(f).canonicalFilePath() == canonico;
+        QFont fonte = it->font();
+        fonte.setBold(emUso);
+        it->setFont(fonte);
+    }
+}
+
+void Janela::preencherFiltros() {
+    const int rolagem = m_filtros->verticalScrollBar()->value();
+    const bool primeiraVez = m_filtros->count() == 0;
     const QString selecionado = m_filtros->currentItem() ? m_filtros->currentItem()->data(Qt::UserRole).toString()
                                                          : QStringLiteral("-");
     const QStringList favs = QSettings().value(QStringLiteral("favoritos/filtros")).toStringList();
@@ -943,16 +1031,13 @@ void Janela::preencherFiltros() {
         const QString nome = QFileInfo(f).completeBaseName().replace(QLatin1Char('_'), QLatin1Char(' '));
         auto *it = new QListWidgetItem((favs.contains(f) ? QStringLiteral("★ ") : QString()) + nome, m_filtros);
         it->setData(Qt::UserRole, pasta.filePath(f));
-        if (pasta.filePath(f) == atual) {
-            QFont b = it->font();
-            b.setBold(true);
-            it->setFont(b);
-        }
     }
     int linha = 0;
     for (int i = 0; i < m_filtros->count(); ++i)
         if (m_filtros->item(i)->data(Qt::UserRole).toString() == selecionado) linha = i;
     m_filtros->setCurrentRow(linha);
+    if (!primeiraVez) m_filtros->verticalScrollBar()->setValue(rolagem);
+    marcarFiltroAtual();
     atualizarBotoesFavorito();
 }
 

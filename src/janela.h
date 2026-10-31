@@ -41,7 +41,10 @@ private:
     QString pastaDeJogos() const;
     void mostrarPastaDeJogos();
     void preencherShaders();
+    /** Mostra qual shader está em uso (rótulo e negrito na lista), sem refazer a lista. */
+    void marcarShaderAtual();
     void preencherFiltros();
+    void marcarFiltroAtual();
     void atualizarBotoesFavorito();
     void escolherCores(const QString &jogo, const QString &corePreferido = {});
 

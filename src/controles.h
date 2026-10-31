@@ -88,5 +88,10 @@ private:
     QTableWidget *m_tabela;
 };
 
+/** Nome da ação para mostrar ao usuário ("input_exit_emulator" -> "Sair do RetroArch"). */
+QString rotuloDaAcao(const QString &chave);
+/** Botão e eixo do controle como texto ("Botão 3", "Direcional ↑", "Eixo +2"), ou "". */
+QString textoDoControle(const QString &btn, const QString &eixo);
+
 /** Nome que o RetroArch usa para a tecla (código evdev), ou "" se não houver. */
 QString nomeTeclaRetroArch(int codigoEvdev);

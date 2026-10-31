@@ -392,13 +392,71 @@ QString arquivoDoNucleo(const QString &nucleo, const QString &extensao) {
     return pastaConfigNucleos() + QLatin1Char('/') + nucleo + QLatin1Char('/') + nucleo + extensao;
 }
 
-/** Remapeamento do núcleo: é nele que o RetroArch 1.22 lê o tipo de controle (no .cfg do núcleo, não). */
-QString remapDoNucleo(const QString &nucleo) {
+/** Pasta dos remapeamentos de um núcleo (config/remaps/<núcleo>). */
+QString pastaRemaps(const QString &nucleo) {
     const QString d = valor(QStringLiteral("input_remapping_directory"));
     const QString pasta = d.isEmpty() ? pastaConfigNucleos() + QStringLiteral("/remaps") : paraHost(d);
-    return pasta + QLatin1Char('/') + nucleo + QLatin1Char('/') + nucleo + QStringLiteral(".rmp");
+    return pasta + QLatin1Char('/') + nucleo;
+}
+
+/** Remapeamento do núcleo: é nele que o RetroArch 1.22 lê o tipo de controle (no .cfg do núcleo, não). */
+QString remapDoNucleo(const QString &nucleo) {
+    return pastaRemaps(nucleo) + QLatin1Char('/') + nucleo + QStringLiteral(".rmp");
 }
 } // namespace
+
+QHash<QString, int> jogosComPistolaSaturn() {
+    QHash<QString, int> jogos;
+    const QDir pasta(pastaRemaps(NUCLEO_SATURN));
+    const QStringList arquivos = pasta.entryList({QStringLiteral("*.rmp")}, QDir::Files, QDir::Name);
+    for (const QString &a : arquivos) {
+        const QString nome = a.chopped(4);
+        if (nome == NUCLEO_SATURN) continue;   // o do núcleo vale para todos os jogos
+        Cfg c(pasta.filePath(a));
+        c.carregar();
+        const int d = c.valor(QStringLiteral("input_libretro_device_p1")).toInt();
+        if (d == VIRTUA_GUN || d == STUNNER) jogos.insert(nome, d);
+    }
+    return jogos;
+}
+
+bool definirPistolaSaturn(const QString &nomeJogo, int dispositivo, QString *erro) {
+    Cfg c(pastaRemaps(NUCLEO_SATURN) + QLatin1Char('/') + nomeJogo + QStringLiteral(".rmp"));
+    const bool existia = c.carregar();
+    const QString chave = QStringLiteral("input_libretro_device_p1");
+    if (dispositivo) c.definir(chave, QString::number(dispositivo));
+    else c.remover(chave);
+    if (!c.alterado()) return true;
+    if (c.chaves().isEmpty()) {   // não sobrou nada: sem o arquivo, o jogo volta a usar o do núcleo
+        if (existia && !QFile::remove(c.caminho())) {
+            if (erro) *erro = QStringLiteral("Não consegui apagar %1.").arg(c.caminho());
+            return false;
+        }
+        return true;
+    }
+    if (!c.salvar()) {
+        if (erro) *erro = QStringLiteral("Não consegui gravar %1.").arg(c.caminho());
+        return false;
+    }
+    return true;
+}
+
+QString opcaoNucleo(const QString &nucleo, const QString &chave, const QString &padrao) {
+    Cfg c(arquivoDoNucleo(nucleo, QStringLiteral(".opt")));
+    c.carregar();
+    return c.valor(chave, padrao);
+}
+
+bool definirOpcaoNucleo(const QString &nucleo, const QString &chave, const QString &valor, QString *erro) {
+    Cfg c(arquivoDoNucleo(nucleo, QStringLiteral(".opt")));
+    c.carregar();
+    c.definir(chave, valor);
+    if (c.alterado() && !c.salvar()) {
+        if (erro) *erro = QStringLiteral("Não consegui gravar %1.").arg(c.caminho());
+        return false;
+    }
+    return true;
+}
 
 bool seisBotoesMegaDrive(int jogador) {
     Cfg c(remapDoNucleo(QStringLiteral("Genesis Plus GX")));
@@ -620,14 +678,36 @@ bool apagarHistorico(const QString &jogo, const QString &core) {
     return s.commit();
 }
 
+bool precisaX11(const QString &core, const QString &jogo) {
+    if (core.isEmpty() || jogo.isEmpty() || qEnvironmentVariableIsEmpty("WAYLAND_DISPLAY")) return false;
+    if (coreDoArquivo(core).nome != NUCLEO_SATURN) return false;
+    return jogosComPistolaSaturn().contains(QFileInfo(jogo).completeBaseName());
+}
+
 bool abrir(const QString &core, const QString &jogo) {
     prepararComandos();
     QStringList args{QStringLiteral("--config"), arquivoCfg(), QStringLiteral("--appendconfig"), arquivoExtra()};
     if (!core.isEmpty() && !jogo.isEmpty()) args << QStringLiteral("-L") << core << jogo;
-    if (!usaFlatpak()) return QProcess::startDetached(QStringLiteral("retroarch"), args, QDir::homePath());
+    const bool x11 = precisaX11(core, jogo);
+    QProcess p;
+    p.setWorkingDirectory(QDir::homePath());
+    if (!usaFlatpak()) {
+        if (x11) {   // sem WAYLAND_DISPLAY o RetroArch usa o X11 (XWayland)
+            QProcessEnvironment amb = QProcessEnvironment::systemEnvironment();
+            amb.remove(QStringLiteral("WAYLAND_DISPLAY"));
+            p.setProcessEnvironment(amb);
+        }
+        p.setProgram(QStringLiteral("retroarch"));
+        p.setArguments(args);
+        return p.startDetached();
+    }
     args.prepend(QStringLiteral("org.libretro.RetroArch"));
+    // Sem o socket do Wayland, o flatpak dá o do X11 (fallback-x11).
+    if (x11) args.prepend(QStringLiteral("--nosocket=wayland"));
     args.prepend(QStringLiteral("run"));
-    return QProcess::startDetached(QStringLiteral("flatpak"), args, QDir::homePath());
+    p.setProgram(QStringLiteral("flatpak"));
+    p.setArguments(args);
+    return p.startDetached();
 }
 
 bool fechar(int esperaMs) {

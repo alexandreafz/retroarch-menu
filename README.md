@@ -13,14 +13,21 @@ O menu conversa com o RetroArch pelos comandos de rede (UDP 55355) e pelos arqui
   para a mesma ação.
 - **Carregar jogo**: recentes do RetroArch ou a pasta de jogos. O núcleo é escolhido pela extensão
   (também dentro de `.zip`) e lembrado por pasta.
-- **Saves**: slots com miniatura e data; salvar, carregar e apagar.
+- **Saves**: slots com miniatura e data; salvar, carregar e apagar (também o save automático, ou todos de uma vez).
 - **Filtros**: shaders (`.glslp`/`.slangp`) e filtros de vídeo (`.filt`), com favoritos.
-- **Controles**, em duas abas:
+- **Controles**, em três abas:
   - *Configuração atual*: teclas e botões dos jogadores 1 e 2 e os atalhos; perfis do controle e do
     teclado com nome (salvar, restaurar, excluir); controle de 6 botões do Mega Drive.
   - *Esquemas dos consoles*: o desenho do controle de cada console (Mega Drive, SNES, Nintendo 64,
     PlayStation, Saturn, Dreamcast, GBA, Game Boy, DS, PSP, 3DS, Atari 2600 e Supermodel) com a tecla
     e o botão do controle de cada botão. O botão acende quando é apertado, no teclado ou no controle.
+  - *Pistola (Saturn)*: liga, jogo a jogo, a pistola **Virtua Gun** ou **Stunner** do núcleo Beetle Saturn
+    com o mouse como pistola do jogador 1 (Virtua Cop, Die Hard Arcade, House of the Dead…). Configura os
+    botões da pistola (gatilho, recarregar e Start) no mouse, no teclado e no controle, e a mira na tela.
+    O tipo de dispositivo fica no remapeamento do jogo (`config/remaps/Beetle Saturn/<jogo>.rmp`); os
+    outros jogos de Saturn continuam com o controle. No Wayland, o RetroArch 1.22 ignora os botões
+    configurados da pistola (esquerdo atira, meio recarrega e direito é o Start, fixos); por isso o menu
+    abre os jogos com pistola pelo X11 (XWayland: `flatpak run --nosocket=wayland`).
 - **Núcleos**: instalar, atualizar e remover núcleos do buildbot do libretro.
 - **Opções**: pasta de jogos, RetroArch do flatpak ou do sistema, pasta de configurações e atalho global
   (Plasma) para abrir e fechar o menu.

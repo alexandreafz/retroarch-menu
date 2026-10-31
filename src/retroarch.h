@@ -111,6 +111,23 @@ bool seisBotoesMegaDrive(int jogador);
 bool definirSeisBotoesMegaDrive(int jogador, bool ligado, QString *erro = nullptr);
 
 /**
+ * Pistola do Saturn (núcleo Beetle Saturn), por jogo: o tipo de dispositivo do jogador 1 fica no
+ * remapeamento do jogo (config/remaps/Beetle Saturn/<nome do jogo>.rmp), então os outros jogos
+ * continuam com o controle. nomeJogo = nome do arquivo do jogo sem a extensão.
+ */
+constexpr int VIRTUA_GUN = 260;   // RETRO_DEVICE_SUBCLASS(LIGHTGUN, 0): pistola japonesa
+constexpr int STUNNER = 516;      // RETRO_DEVICE_SUBCLASS(LIGHTGUN, 1): pistola americana
+const QString NUCLEO_SATURN = QStringLiteral("Beetle Saturn");
+/** Jogos com pistola: nome do jogo -> VIRTUA_GUN ou STUNNER. */
+QHash<QString, int> jogosComPistolaSaturn();
+/** dispositivo 0 desliga (volta ao controle). */
+bool definirPistolaSaturn(const QString &nomeJogo, int dispositivo, QString *erro = nullptr);
+
+/** Opção de núcleo (config/<núcleo>/<núcleo>.opt). */
+QString opcaoNucleo(const QString &nucleo, const QString &chave, const QString &padrao = {});
+bool definirOpcaoNucleo(const QString &nucleo, const QString &chave, const QString &valor, QString *erro = nullptr);
+
+/**
  * Cópias com nome do perfil do controle, em ~/.config/retroarch-menu/controle/<nome>.cfg.
  * Restaurar devolve a cópia ao perfil ativo do controle de que ela é (input_device/vendor/produto).
  */
@@ -144,6 +161,11 @@ QList<ItemHistorico> historico();
 /** Tira dos recentes o jogo aberto com aquele core (jogo vazio = apaga todos). */
 bool apagarHistorico(const QString &jogo = {}, const QString &core = {});
 
+/**
+ * Jogos com a pistola do Saturn abrem pelo X11 (XWayland): no Wayland, o RetroArch 1.22 ignora os botões
+ * configurados da pistola (esquerdo atira, meio recarrega e direito é o Start, fixos).
+ */
+bool precisaX11(const QString &core, const QString &jogo);
 /** Abre o RetroArch (com jogo, se core e jogo não forem vazios), sempre com --config da pasta escolhida. */
 bool abrir(const QString &core = {}, const QString &jogo = {});
 /** Fecha o RetroArch (o save automático é feito por ele) e espera o processo sumir. */
