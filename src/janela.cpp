@@ -520,9 +520,20 @@ void Janela::escolherCores(const QString &jogo, const QString &corePreferido) {
     m_cores->clear();
     const QList<Core> todos = Ra::cores();
     const QString ext = Ra::extensaoDoJogo(jogo);
-    QList<Core> servem;
-    for (const Core &c : todos)  // sem .info (ex.: supermodel no flatpak) não se sabe as extensões: entra também
-        if (c.extensoes.contains(ext) || c.extensoes.isEmpty()) servem << c;
+    // Núcleos que aceitam a extensão; os sem .info (ex.: supermodel no flatpak) entram também,
+    // mas só se algum núcleo conhecido aceitar — senão a lista ficaria só com eles.
+    const auto queAceitam = [&todos](const QString &e) {
+        QList<Core> l;
+        bool algum = false;
+        for (const Core &c : todos)
+            if (c.extensoes.contains(e)) { l << c; algum = true; }
+            else if (c.extensoes.isEmpty()) l << c;
+        return algum ? l : QList<Core>{};
+    };
+    QList<Core> servem = queAceitam(ext);
+    // Arcade (Neo Geo, FBNeo, MAME): dentro do zip vêm .rom/.c1…; quem abre é o núcleo que aceita o próprio .zip
+    const QString extDeFora = QFileInfo(jogo).suffix().toLower();
+    if (servem.isEmpty() && extDeFora != ext) servem = queAceitam(extDeFora);
     if (servem.isEmpty()) servem = todos;
     QString preferido = corePreferido;
     if (preferido.isEmpty())
