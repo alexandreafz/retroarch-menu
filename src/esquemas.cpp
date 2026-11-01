@@ -313,6 +313,22 @@ const QList<Console> &consoles() {
             atari.botoes << ret(rot, id, x, y, 50, 14, chave, Qt::white, lado, Retangulo);
         l << atari;
 
+        // Neo Geo (FinalBurn Neo): controle do AES, alavanca e A B C D em arco.
+        // No FBNeo: A = B do RetroPad, B = A, C = Y, D = X; FICHA = select.
+        Console neogeo{QStringLiteral("Neo Geo"), QStringLiteral("FinalBurn Neo"),
+                       [](QPainter &p) {
+                           preencher(p, arred(20, 55, 360, 155, 22), QColor(30, 30, 34));
+                           preencher(p, elipse(55, 75, 110, 110), QColor(50, 50, 58));
+                       }, {}, {}};
+        neogeo.botoes << cruz(110, 130, 24, 20, QColor(70, 70, 80));
+        neogeo.botoes << circ(QStringLiteral("A"), QStringLiteral("b"), 222, 160, 15, QColor(205, 40, 40), Qt::white, 'b')
+                      << circ(QStringLiteral("B"), QStringLiteral("a"), 263, 145, 15, QColor(235, 200, 40), Qt::black, 'b')
+                      << circ(QStringLiteral("C"), QStringLiteral("y"), 304, 133, 15, QColor(40, 160, 70), Qt::white, 'b')
+                      << circ(QStringLiteral("D"), QStringLiteral("x"), 345, 124, 15, QColor(40, 90, 200), Qt::white, 'b')
+                      << ret(QStringLiteral("FICHA"), QStringLiteral("select"), 215, 72, 46, 12, cinza, Qt::white, 'a')
+                      << ret(QStringLiteral("START"), QStringLiteral("start"), 280, 72, 46, 12, cinza, Qt::white, 'a');
+        l << neogeo;
+
         // Supermodel (Model 3): corridas como Daytona USA 2 e Sega Rally 2
         Console model3{QStringLiteral("Supermodel (Daytona 2, Sega Rally 2)"), QStringLiteral("Supermodel"),
                        [](QPainter &p) {
