@@ -168,7 +168,8 @@ bool apagarHistorico(const QString &jogo = {}, const QString &core = {});
 bool precisaX11(const QString &core, const QString &jogo);
 /**
  * Abre o RetroArch (com jogo, se core e jogo não forem vazios), sempre com --config da pasta escolhida.
- * extras: mais argumentos, ex.: netplay ("--host", "--connect", "--port"…).
+ * extras: mais argumentos, ex.: netplay ("--host", "--connect", "--port"…); "--appendconfig=arquivo"
+ * soma mais um arquivo de configuração aos do menu, só nessa abertura.
  */
 bool abrir(const QString &core = {}, const QString &jogo = {}, const QStringList &extras = {});
 /** Extensão que conta para escolher o núcleo (para .zip, a do primeiro arquivo de dentro). */

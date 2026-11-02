@@ -700,9 +700,16 @@ QString extensaoDoJogo(const QString &caminho) {
 
 bool abrir(const QString &core, const QString &jogo, const QStringList &extras) {
     prepararComandos();
-    QStringList args{QStringLiteral("--config"), arquivoCfg(), QStringLiteral("--appendconfig"), arquivoExtra()};
+    // "--appendconfig=arquivo" em extras soma mais um arquivo aos do menu (o RetroArch aceita uma lista com |).
+    QString anexos = arquivoExtra();
+    QStringList resto;
+    for (const QString &e : extras) {
+        if (e.startsWith(QLatin1String("--appendconfig="))) anexos += QLatin1Char('|') + e.mid(15);
+        else resto << e;
+    }
+    QStringList args{QStringLiteral("--config"), arquivoCfg(), QStringLiteral("--appendconfig"), anexos};
     if (!core.isEmpty() && !jogo.isEmpty()) args << QStringLiteral("-L") << core << jogo;
-    args << extras;
+    args << resto;
     const bool x11 = precisaX11(core, jogo);
     QProcess p;
     p.setWorkingDirectory(QDir::homePath());

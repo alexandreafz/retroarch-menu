@@ -190,7 +190,7 @@ PaginaNetplay::PaginaNetplay(QWidget *pai) : QWidget(pai) {
     lay->addWidget(criarAjustes());
     auto *abas = new QTabWidget;
     abas->addTab(criarSalas(), QIcon::fromTheme(QStringLiteral("network-workgroup")), tr("Salas públicas (internet)"));
-    abas->addTab(criarHospedar(), QIcon::fromTheme(QStringLiteral("network-server")), tr("Hospedar"));
+    abas->addTab(criarHospedar(), QIcon::fromTheme(QStringLiteral("network-server")), tr("Hospedar (internet)"));
     abas->addTab(criarRedeLocal(), QIcon::fromTheme(QStringLiteral("network-wired")), tr("Rede local (LAN)"));
     lay->addWidget(abas, 1);
     externo->addWidget(m_conteudo, 1);
@@ -312,6 +312,7 @@ void PaginaNetplay::mostrar() {
     if (!m_ligar->isChecked()) return;
     m_jogoHospedar->recarregar();
     m_jogoLan->recarregar();
+    m_jogoLanHospedar->recarregar();
     QStringList ips;
     for (const QNetworkInterface &i : QNetworkInterface::allInterfaces()) {
         if (!redeDeCasa(i)) continue;
@@ -323,6 +324,11 @@ void PaginaNetplay::mostrar() {
         ? tr("Não achei um endereço de rede local neste computador.")
         : tr("Na rede local, os outros entram pelo endereço <b>%1</b>, porta <b>%2</b> "
              "(ou acham a partida sozinhos na aba “Rede local”).").arg(ips.join(QStringLiteral(", "))).arg(m_porta->value()));
+    m_enderecosLan->setText(ips.isEmpty()
+        ? tr("Não achei um endereço de rede local neste computador.")
+        : tr("Os outros acham a partida em “Procurar partidas na rede” ou entram pelo endereço <b>%1</b>, porta <b>%2</b>. "
+             "Se o firewall deste PC barrar, libere a porta: <tt>sudo ufw allow %2</tt>.")
+              .arg(ips.join(QStringLiteral(", "))).arg(m_porta->value()));
     if (m_salas.isEmpty()) atualizarSalas();
 }
 
@@ -588,7 +594,7 @@ QWidget *PaginaNetplay::criarHospedar() {
     auto *nota = new QLabel(tr("<b>Pela internet:</b> marque “Anunciar minha sala na lista pública” para a sala aparecer "
                                "em “Salas públicas”. Com o relay ligado ninguém precisa abrir porta; sem ele, a porta "
                                "(%1 por padrão) tem de estar aberta no roteador (o UPnP tenta abrir sozinho).<br>"
-                               "<b>Só na rede local:</b> desmarque o anúncio; os outros acham a partida na aba “Rede local”.")
+                               "<b>Só na rede local:</b> use a aba “Rede local (LAN)”, que hospeda sem anunciar na internet.")
                                 .arg(55435));
     nota->setWordWrap(true);
     lay->addWidget(nota);
@@ -622,9 +628,53 @@ void PaginaNetplay::hospedarAberto() {
 
 // ---------------------------------------------------------------- rede local
 
+void PaginaNetplay::hospedarNaRede() {
+    if (!m_ligar->isChecked()) return;
+    if (m_jogoLanHospedar->jogo().isEmpty() || m_jogoLanHospedar->core().isEmpty()) {
+        QMessageBox::information(this, tr("Netplay"), tr("Escolha o jogo e o núcleo."));
+        return;
+    }
+    // Só nesta abertura: o arquivo vai junto no --appendconfig e não muda os ajustes de internet.
+    const QString arq = Ra::pastaConfig() + QStringLiteral("/retroarch-menu-lan.cfg");
+    QFile f(arq);
+    if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        QMessageBox::warning(this, tr("Netplay"), tr("Não consegui gravar %1.").arg(arq));
+        return;
+    }
+    f.write("# Gravado pelo Menu do RetroArch para hospedar só na rede local.\n"
+            "netplay_public_announce = \"false\"\n"
+            "netplay_use_mitm_server = \"false\"\n"
+            "netplay_nat_traversal = \"false\"\n");
+    f.close();
+    emit jogar(m_jogoLanHospedar->jogo(), m_jogoLanHospedar->core(),
+               QStringList{QStringLiteral("--host"), QStringLiteral("--port"), QString::number(m_porta->value()),
+                           QStringLiteral("--appendconfig=") + arq}
+                   + argsApelido());
+}
+
 QWidget *PaginaNetplay::criarRedeLocal() {
     auto *w = new QWidget;
-    auto *lay = new QVBoxLayout(w);
+    auto *externo = new QVBoxLayout(w);
+
+    auto *caixaHospedar = new QGroupBox(tr("Hospedar para quem está nesta rede"));
+    auto *lh0 = new QVBoxLayout(caixaHospedar);
+    m_jogoLanHospedar = new EscolhaJogo;
+    lh0->addWidget(m_jogoLanHospedar);
+    auto *linhaHospedar = new QHBoxLayout;
+    m_enderecosLan = new QLabel;
+    m_enderecosLan->setWordWrap(true);
+    auto *hospedarLan = botao(tr("Hospedar na rede local"), QStringLiteral("network-server"));
+    hospedarLan->setToolTip(tr("Abre o jogo hospedando sem anunciar na lista pública, sem relay e sem UPnP: "
+                               "só quem está na sua rede encontra a partida."));
+    linhaHospedar->addWidget(m_enderecosLan, 1);
+    linhaHospedar->addWidget(hospedarLan);
+    lh0->addLayout(linhaHospedar);
+    externo->addWidget(caixaHospedar);
+
+    auto *caixaEntrar = new QGroupBox(tr("Entrar numa partida desta rede"));
+    auto *lay = new QVBoxLayout(caixaEntrar);
+    externo->addWidget(caixaEntrar, 1);
+    connect(hospedarLan, &QPushButton::clicked, this, &PaginaNetplay::hospedarNaRede);
     auto *topo = new QHBoxLayout;
     auto *procurar = botao(tr("Procurar partidas na rede (F5)"), QStringLiteral("edit-find"));
     m_estadoLan = new QLabel;

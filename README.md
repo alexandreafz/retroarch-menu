@@ -33,9 +33,9 @@ O menu conversa com o RetroArch pelos comandos de rede (UDP 55355) e pelos arqui
   página (desligada, o menu não busca salas, não hospeda, não entra em partidas e não procura na rede). Ajustes de apelido, porta, senhas, número de jogadores,
   anúncio na lista pública, servidor de retransmissão (relay: São Paulo, Nova York, Madri, Cingapura ou outro)
   e UPnP. Três abas: *Salas públicas* (lista de `lobby.libretro.com`, com busca; ao entrar, o menu acha o
-  mesmo jogo nos recentes ou na pasta de jogos e o núcleo certo), *Hospedar* (o jogo aberto, sem fechá-lo,
-  ou abrir um jogo já hospedando) e *Rede local* (acha sozinho as partidas da rede, como o RetroArch, ou
-  entra por endereço). Para receber jogadores, a porta (55435 por padrão, TCP e UDP) tem de estar liberada no
+  mesmo jogo nos recentes ou na pasta de jogos e o núcleo certo), *Hospedar (internet)* (o jogo aberto, sem
+  fechá-lo, ou abrir um jogo já hospedando) e *Rede local* (hospedar só para a rede, sem anúncio público nem
+  relay; achar sozinho as partidas da rede, como o RetroArch, ou entrar por endereço). Para receber jogadores, a porta (55435 por padrão, TCP e UDP) tem de estar liberada no
   firewall de quem hospeda, ou use o relay.
 - **Opções**: pasta de jogos, RetroArch do flatpak ou do sistema, pasta de configurações e atalho global
   (Plasma) para abrir e fechar o menu.

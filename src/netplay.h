@@ -79,6 +79,8 @@ private:
     void entrarNaRede();
     void hospedar();
     void hospedarAberto();
+    /** Hospeda só para a rede local: sem anúncio público, sem relay e sem UPnP (só nessa abertura). */
+    void hospedarNaRede();
     /** Arquivo do jogo com esse nome (sem extensão) nos recentes ou na pasta de jogos, ou "". */
     QString acharJogo(const QString &nome);
     QString acharCore(const QString &nomeNucleo) const;
@@ -111,5 +113,7 @@ private:
     QLineEdit *m_ip;
     QSpinBox *m_portaLan;
     EscolhaJogo *m_jogoLan;
+    EscolhaJogo *m_jogoLanHospedar;
+    QLabel *m_enderecosLan;
     QLabel *m_estadoLan;
 };
