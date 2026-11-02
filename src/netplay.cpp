@@ -41,6 +41,8 @@
 
 namespace {
 
+const QString APAGAR = QStringLiteral("\x01apagar-recentes");   // dado do último item da lista de jogos
+
 const QList<QPair<QString, QString>> SERVIDORES = {
     {QStringLiteral("saopaulo"), QStringLiteral("São Paulo (Brasil)")},
     {QStringLiteral("nyc"), QStringLiteral("Nova York (EUA)")},
@@ -112,7 +114,18 @@ EscolhaJogo::EscolhaJogo(QWidget *pai) : QWidget(pai) {
     m_cores = new QComboBox;
     lay->addRow(tr("Jogo:"), linha);
     lay->addRow(tr("Núcleo:"), m_cores);
-    connect(m_jogos, &QComboBox::currentIndexChanged, this, [this] { preencherCores(m_jogos->currentData(Qt::UserRole + 1).toString()); });
+    connect(m_jogos, &QComboBox::currentIndexChanged, this, [this](int i) {
+        if (m_jogos->itemData(i) == APAGAR) {
+            {
+                const QSignalBlocker b(m_jogos);
+                m_jogos->setCurrentIndex(m_ultimo);
+            }
+            apagarRecentes();
+            return;
+        }
+        m_ultimo = i;
+        preencherCores(m_jogos->currentData(Qt::UserRole + 1).toString());
+    });
     connect(outro, &QPushButton::clicked, this, [this] {
         const QString arq = QFileDialog::getOpenFileName(this, tr("Escolher o jogo"), pastaDeJogos());
         if (!arq.isEmpty()) escolher(arq);
@@ -129,9 +142,27 @@ void EscolhaJogo::recarregar() {
         m_jogos->setItemData(m_jogos->count() - 1, h.core, Qt::UserRole + 1);
         m_jogos->setItemData(m_jogos->count() - 1, h.jogo, Qt::ToolTipRole);
     }
+    if (m_jogos->count()) {   // no fim da lista, separado dos jogos
+        m_jogos->insertSeparator(m_jogos->count());
+        m_jogos->addItem(QIcon::fromTheme(QStringLiteral("edit-clear-history")), tr("Apagar os jogos recentes…"), APAGAR);
+    }
     const int i = m_jogos->findData(atual);
-    m_jogos->setCurrentIndex(i >= 0 ? i : 0);
+    m_ultimo = i >= 0 ? i : 0;
+    m_jogos->setCurrentIndex(m_jogos->itemData(m_ultimo) == APAGAR ? -1 : m_ultimo);
     preencherCores(m_jogos->currentData(Qt::UserRole + 1).toString());
+}
+
+void EscolhaJogo::apagarRecentes() {
+    QString pergunta = tr("Apagar todos os jogos recentes do RetroArch?");
+    if (Ra::processoAberto())
+        pergunta += tr("\n\nO RetroArch está aberto: se você abrir outro jogo por dentro dele, ele pode trazer a lista antiga de volta.");
+    if (QMessageBox::question(this, tr("Jogos recentes"), pergunta) != QMessageBox::Yes) return;
+    if (!Ra::apagarHistorico()) {
+        QMessageBox::warning(this, tr("Jogos recentes"), tr("Não consegui gravar a lista de recentes."));
+        return;
+    }
+    recarregar();
+    emit recentesApagados();
 }
 
 void EscolhaJogo::escolher(const QString &jogo, const QString &nomeNucleo) {
@@ -145,6 +176,7 @@ void EscolhaJogo::escolher(const QString &jogo, const QString &nomeNucleo) {
     {
         const QSignalBlocker b(m_jogos);
         m_jogos->setCurrentIndex(i);
+        m_ultimo = i;
     }
     preencherCores(nomeNucleo.isEmpty() ? m_jogos->itemData(i, Qt::UserRole + 1).toString() : nomeNucleo);
 }
@@ -195,6 +227,12 @@ PaginaNetplay::PaginaNetplay(QWidget *pai) : QWidget(pai) {
     lay->addWidget(abas, 1);
     externo->addWidget(m_conteudo, 1);
     lerAjustes();
+    for (EscolhaJogo *e : {m_jogoHospedar, m_jogoLanHospedar, m_jogoLan})
+        connect(e, &EscolhaJogo::recentesApagados, this, [this] {
+            m_jogoHospedar->recarregar();
+            m_jogoLanHospedar->recarregar();
+            m_jogoLan->recarregar();
+        });
 
     connect(m_ligar, &QPushButton::toggled, this, [this](bool ativo) {
         ligar(ativo);

@@ -26,10 +26,16 @@ public:
     void escolher(const QString &jogo, const QString &nomeNucleo = {});
     void recarregar();
 
+signals:
+    /** O item “Apagar os jogos recentes…” do fim da lista apagou o histórico do RetroArch. */
+    void recentesApagados();
+
 private:
     void preencherCores(const QString &preferido = {});
+    void apagarRecentes();
     QComboBox *m_jogos;
     QComboBox *m_cores;
+    int m_ultimo = 0;   // último jogo escolhido (para voltar a ele quando o item de apagar é clicado)
 };
 
 /**
