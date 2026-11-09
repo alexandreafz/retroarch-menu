@@ -190,6 +190,27 @@ const QList<Console> &consoles() {
                    << circ(QStringLiteral("C"), QStringLiteral("r"), 320, 126, 13, claro, QColor(40, 40, 50), 'b');
         l << sat;
 
+        // 8BitDo M30: controle no formato do do Saturn/Mega Drive 6 botões. Os botões levam a ação do
+        // RetroPad que o perfil do RetroArch (8BitDo_M30*.cfg) dá a eles: A=B, B=A, C=R, X=Y, Y=X, Z=L, L=L2, R=R2.
+        Console m30{QStringLiteral("8BitDo M30 (controle)"), QString(),
+                    [](QPainter &p) {
+                        preencher(p, arred(30, 55, 340, 145, 72), QColor(38, 38, 44));
+                        preencher(p, elipse(63, 86, 84, 84), QColor(28, 28, 33));
+                    }, {}, {}};
+        m30.botoes << ret(QStringLiteral("L"), QStringLiteral("l2"), 55, 40, 90, 16, cinza, Qt::white, 'a')
+                   << ret(QStringLiteral("R"), QStringLiteral("r2"), 255, 40, 90, 16, cinza, Qt::white, 'a');
+        m30.botoes << cruz(105, 128, 20, 16, QColor(20, 20, 24));
+        m30.botoes << ret(QStringLiteral("SELECT"), QStringLiteral("select"), 150, 150, 40, 11, cinza, Qt::white, 'b')
+                   << ret(QStringLiteral("START"), QStringLiteral("start"), 202, 150, 40, 11, cinza, Qt::white, 'b')
+                   << circ(QStringLiteral("⌂"), QStringLiteral("menu_toggle"), 196, 118, 8, cinza, Qt::white, 'a')
+                   << circ(QStringLiteral("X"), QStringLiteral("y"), 250, 100, 10, cinza, Qt::white, 'a')
+                   << circ(QStringLiteral("Y"), QStringLiteral("x"), 282, 93, 10, cinza, Qt::white, 'a')
+                   << circ(QStringLiteral("Z"), QStringLiteral("l"), 314, 86, 10, cinza, Qt::white, 'a')
+                   << circ(QStringLiteral("A"), QStringLiteral("b"), 256, 140, 13, claro, QColor(40, 40, 50), 'b')
+                   << circ(QStringLiteral("B"), QStringLiteral("a"), 288, 133, 13, claro, QColor(40, 40, 50), 'b')
+                   << circ(QStringLiteral("C"), QStringLiteral("r"), 320, 126, 13, claro, QColor(40, 40, 50), 'b');
+        l << m30;
+
         Console dc{QStringLiteral("Dreamcast"), QStringLiteral("Flycast"),
                    [](QPainter &p) {
                        QPainterPath c = arred(55, 55, 290, 110, 50);
@@ -457,6 +478,13 @@ void DesenhoControle::recarregar() {
         if (!vazio(btn)) m_btn[id] = btn;
         if (!vazio(eixo)) m_eixo[id] = eixo;
     }
+    // Home do controle abre o menu do RetroArch: é um atalho geral, não do jogador.
+    m_teclas[QStringLiteral("menu_toggle")] = Ra::valor(QStringLiteral("input_menu_toggle"));
+    {
+        QString btn = Ra::valor(QStringLiteral("input_menu_toggle_btn"));
+        if (vazio(btn)) btn = perfil.value(QStringLiteral("input_menu_toggle_btn"));
+        if (!vazio(btn)) m_btn[QStringLiteral("menu_toggle")] = btn;
+    }
     // Analógicos sem eixo próprio: o perfil do RetroArch diz só o "+" (l_x_plus), o "-" é o mesmo eixo.
     for (const QString &s : {QStringLiteral("l_x"), QStringLiteral("l_y"), QStringLiteral("r_x"), QStringLiteral("r_y")}) {
         const QString mais = s + QStringLiteral("_plus"), menos = s + QStringLiteral("_minus");
@@ -607,7 +635,8 @@ void DesenhoControle::paintEvent(QPaintEvent *) {
     QFont f = font();
     p.setFont(f);
     p.drawText(rect().adjusted(8, 4, -8, -4), Qt::AlignTop | Qt::AlignLeft,
-               tr("%1 — núcleo %2 — jogador %3").arg(c.nome, c.nucleo).arg(m_jogador));
+               c.nucleo.isEmpty() ? tr("%1 — jogador %2 — cada botão mostra o que ele faz no RetroArch").arg(c.nome).arg(m_jogador)
+                                  : tr("%1 — núcleo %2 — jogador %3").arg(c.nome, c.nucleo).arg(m_jogador));
     if (!hasFocus())
         p.drawText(rect().adjusted(8, 4, -8, -6), Qt::AlignBottom | Qt::AlignHCenter,
                    tr("Clique aqui para testar o teclado."));
