@@ -73,10 +73,13 @@ signals:
 
 private:
     void editar(int linha, int coluna);
-    void salvarPerfil();
-    void restaurarPerfil();
-    void salvarPerfilTeclado();
-    void restaurarPerfilTeclado();
+    /** Janelas de perfis salvos (salvar, substituir, restaurar, renomear, excluir). */
+    void perfisDoControle();
+    void perfisDoTeclado();
+    /** Grava a coluna Controle do jogador no perfil ativo do controle ligado e guarda uma cópia com o nome. */
+    bool salvarControle(const QString &nome, QString *erro);
+    /** Restaura a cópia e aplica os botões dela no jogador (os botões da tabela valem mais que o perfil). */
+    bool aplicarControle(const QString &nome, QString *erro);
     /** 1 ou 2 para os jogadores; 0 para os atalhos. */
     int jogador() const;
     QString prefixo() const;   // "input_player2_" ou "input_"

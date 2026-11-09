@@ -100,6 +100,7 @@ QStringList perfisTeclado();
 QString salvarPerfilTeclado(const QString &nome, QString *erro = nullptr);   // devolve o arquivo, ou ""
 bool restaurarPerfilTeclado(const QString &nome, QString *erro = nullptr);
 bool excluirPerfilTeclado(const QString &nome, QString *erro = nullptr);
+bool renomearPerfilTeclado(const QString &antigo, const QString &novo, QString *erro = nullptr);
 
 /**
  * Controle de 6 botões do Mega Drive para o jogador (1 ou 2), nos núcleos Genesis Plus GX
@@ -141,6 +142,9 @@ bool guardarPerfilControle(const QString &nome, const QString &arquivoAtivo, QSt
 QString restaurarPerfilControle(const QString &nome, QString *erro = nullptr);   // devolve o perfil ativo, ou ""
 /** Apaga só a cópia guardada; o perfil ativo do controle continua valendo. */
 bool excluirPerfilControle(const QString &nome, QString *erro = nullptr);
+bool renomearPerfilControle(const QString &antigo, const QString &novo, QString *erro = nullptr);
+/** Conteúdo da cópia guardada ("input_b_btn" -> "0"…), ou vazio. */
+QHash<QString, QString> bindsPerfilControle(const QString &nome);
 
 /** Apaga os ajustes guardados pelo menu (só fica o network_cmd_enable). */
 void esquecerAjustes();

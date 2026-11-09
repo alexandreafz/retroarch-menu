@@ -17,7 +17,7 @@ O menu conversa com o RetroArch pelos comandos de rede (UDP 55355) e pelos arqui
 - **Filtros**: shaders (`.glslp`/`.slangp`) e filtros de vídeo (`.filt`), com favoritos.
 - **Controles**, em três abas:
   - *Configuração atual*: teclas e botões dos jogadores 1 e 2 e os atalhos; perfis do controle e do
-    teclado com nome (salvar, restaurar, excluir); controle de 6 botões do Mega Drive.
+    teclado com nome (botões “Controle…” e “Teclado…”: salvar, substituir, restaurar, renomear, excluir); controle de 6 botões do Mega Drive.
   - *Esquemas dos consoles*: o desenho do controle de cada console (Mega Drive, SNES, Nintendo 64,
     PlayStation, Saturn, Dreamcast, GBA, Game Boy, DS, PSP, 3DS, Atari 2600 e Supermodel, além do
     controle 8BitDo M30) com a tecla

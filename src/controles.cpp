@@ -319,53 +319,119 @@ QString rotuloDaChave(const QString &chave) {
 }
 
 /**
- * Lista de perfis com Restaurar, Excluir e Cancelar. Excluir pergunta antes e chama "excluir"
- * (que devolve false com o motivo em *erro). Devolve o índice escolhido para restaurar, ou -1.
+ * Janela de perfis salvos: lista e botões para salvar o que está valendo agora (como novo ou por cima
+ * de um), restaurar, renomear e excluir. Cada ação chama a função dada (que devolve false com o motivo).
  */
-int escolherPerfil(QWidget *pai, const QString &titulo, const QString &rotulo, const QStringList &itens,
-                   const QStringList &nomes, const std::function<bool(const QString &, QString *)> &excluir) {
+struct AcoesPerfis {
+    std::function<QList<QPair<QString, QString>>()> listar;     // nome, detalhe
+    std::function<bool(const QString &, QString *)> salvar;
+    std::function<bool(const QString &, QString *)> restaurar;
+    std::function<bool(const QString &, const QString &, QString *)> renomear;
+    std::function<bool(const QString &, QString *)> excluir;
+};
+
+void gerenciarPerfis(QWidget *pai, const QString &titulo, const QString &explicacao, const QString &sugestao,
+                     const AcoesPerfis &acoes) {
     QDialog d(pai);
     d.setWindowTitle(titulo);
     auto *lay = new QVBoxLayout(&d);
-    lay->addWidget(new QLabel(rotulo));
+    auto *texto = new QLabel(explicacao);
+    texto->setWordWrap(true);
+    lay->addWidget(texto);
+    auto *corpo = new QHBoxLayout;
     auto *lista = new QListWidget;
-    for (int i = 0; i < itens.size(); ++i) {
-        auto *it = new QListWidgetItem(itens[i], lista);
-        it->setData(Qt::UserRole, i);
-    }
-    lista->setCurrentRow(0);
-    lay->addWidget(lista);
-    auto *botoes = new QDialogButtonBox;
-    auto *restaurar = botoes->addButton(QObject::tr("Restaurar"), QDialogButtonBox::AcceptRole);
-    restaurar->setIcon(QIcon::fromTheme(QStringLiteral("document-open")));
-    auto *apagar = botoes->addButton(QObject::tr("Excluir…"), QDialogButtonBox::ActionRole);
-    apagar->setIcon(QIcon::fromTheme(QStringLiteral("edit-delete")));
-    botoes->addButton(QDialogButtonBox::Cancel);
-    lay->addWidget(botoes);
-    QObject::connect(botoes, &QDialogButtonBox::accepted, &d, &QDialog::accept);
-    QObject::connect(botoes, &QDialogButtonBox::rejected, &d, &QDialog::reject);
-    QObject::connect(lista, &QListWidget::itemActivated, &d, &QDialog::accept);
-    QObject::connect(apagar, &QPushButton::clicked, &d, [&] {
-        QListWidgetItem *it = lista->currentItem();
-        if (!it) return;
-        const QString nome = nomes[it->data(Qt::UserRole).toInt()];
+    corpo->addWidget(lista, 1);
+    auto *coluna = new QVBoxLayout;
+    const auto bt = [&](const QString &t, const QString &icone) {
+        auto *b = new QPushButton(QIcon::fromTheme(icone), t);
+        coluna->addWidget(b);
+        return b;
+    };
+    auto *novo = bt(QObject::tr("Salvar como novo…"), QStringLiteral("document-save-as"));
+    auto *substituir = bt(QObject::tr("Substituir pelo atual"), QStringLiteral("document-save"));
+    auto *restaurar = bt(QObject::tr("Restaurar"), QStringLiteral("document-open"));
+    auto *renomear = bt(QObject::tr("Renomear…"), QStringLiteral("edit-rename"));
+    auto *excluir = bt(QObject::tr("Excluir…"), QStringLiteral("edit-delete"));
+    coluna->addStretch(1);
+    auto *fechar = bt(QObject::tr("Fechar"), QStringLiteral("window-close"));
+    corpo->addLayout(coluna);
+    lay->addLayout(corpo, 1);
+    novo->setToolTip(QObject::tr("Guarda o que está valendo agora com um nome novo."));
+    substituir->setToolTip(QObject::tr("Grava o que está valendo agora por cima do perfil escolhido."));
+    restaurar->setToolTip(QObject::tr("Volta a usar o perfil escolhido."));
+
+    const auto encher = [&](const QString &escolher) {
+        lista->clear();
+        for (const auto &p : acoes.listar()) {
+            auto *it = new QListWidgetItem(p.second.isEmpty() ? p.first : QStringLiteral("%1 — %2").arg(p.first, p.second), lista);
+            it->setData(Qt::UserRole, p.first);
+            if (p.first == escolher) lista->setCurrentItem(it);
+        }
+        if (!lista->currentItem() && lista->count()) lista->setCurrentRow(0);
+    };
+    const auto atual = [&] { return lista->currentItem() ? lista->currentItem()->data(Qt::UserRole).toString() : QString(); };
+    const auto atualizar = [&] {
+        const bool tem = lista->currentItem();
+        substituir->setEnabled(tem);
+        restaurar->setEnabled(tem);
+        renomear->setEnabled(tem);
+        excluir->setEnabled(tem);
+    };
+    const auto falhou = [&](const QString &erro) { QMessageBox::warning(&d, titulo, erro); };
+    QObject::connect(lista, &QListWidget::currentItemChanged, &d, atualizar);
+    QObject::connect(lista, &QListWidget::itemActivated, restaurar, &QPushButton::click);
+    QObject::connect(fechar, &QPushButton::clicked, &d, &QDialog::accept);
+    QObject::connect(novo, &QPushButton::clicked, &d, [&] {
+        bool ok = false;
+        const QString nome = QInputDialog::getText(&d, titulo, QObject::tr("Nome do novo perfil:"), QLineEdit::Normal,
+                                                   sugestao, &ok).trimmed();
+        if (!ok || nome.isEmpty()) return;
+        for (const auto &p : acoes.listar())
+            if (p.first.compare(nome, Qt::CaseInsensitive) == 0) {
+                falhou(QObject::tr("Já existe um perfil “%1”. Escolha-o na lista e use “Substituir pelo atual”.").arg(p.first));
+                return;
+            }
+        QString erro;
+        if (!acoes.salvar(nome, &erro)) return falhou(erro);
+        encher(nome);
+    });
+    QObject::connect(substituir, &QPushButton::clicked, &d, [&] {
+        const QString nome = atual();
+        if (QMessageBox::question(&d, titulo, QObject::tr("Gravar o que está valendo agora por cima do perfil “%1”?").arg(nome))
+            != QMessageBox::Yes)
+            return;
+        QString erro;
+        if (!acoes.salvar(nome, &erro)) return falhou(erro);
+        encher(nome);
+    });
+    QObject::connect(restaurar, &QPushButton::clicked, &d, [&] {
+        const QString nome = atual();
+        if (nome.isEmpty()) return;
+        QString erro;
+        if (!acoes.restaurar(nome, &erro)) return falhou(erro);
+        QMessageBox::information(&d, titulo, QObject::tr("Perfil “%1” restaurado. Vale na próxima vez que o jogo for aberto.").arg(nome));
+    });
+    QObject::connect(renomear, &QPushButton::clicked, &d, [&] {
+        const QString nome = atual();
+        bool ok = false;
+        const QString novoNome = QInputDialog::getText(&d, titulo, QObject::tr("Novo nome para “%1”:").arg(nome),
+                                                       QLineEdit::Normal, nome, &ok).trimmed();
+        if (!ok || novoNome.isEmpty() || novoNome == nome) return;
+        QString erro;
+        if (!acoes.renomear(nome, novoNome, &erro)) return falhou(erro);
+        encher(novoNome);
+    });
+    QObject::connect(excluir, &QPushButton::clicked, &d, [&] {
+        const QString nome = atual();
         if (QMessageBox::question(&d, titulo, QObject::tr("Excluir o perfil “%1”?").arg(nome)) != QMessageBox::Yes) return;
         QString erro;
-        if (!excluir(nome, &erro)) {
-            QMessageBox::warning(&d, titulo, erro);
-            return;
-        }
-        delete it;
-        if (!lista->count()) d.reject();
+        if (!acoes.excluir(nome, &erro)) return falhou(erro);
+        encher({});
     });
-    const auto atualizar = [=] {
-        restaurar->setEnabled(lista->currentItem());
-        apagar->setEnabled(lista->currentItem());
-    };
-    QObject::connect(lista, &QListWidget::currentItemChanged, &d, atualizar);
+    encher({});
     atualizar();
-    if (d.exec() != QDialog::Accepted || !lista->currentItem()) return -1;
-    return lista->currentItem()->data(Qt::UserRole).toInt();
+    d.resize(qMax(560, lista->sizeHintForColumn(0) + 230), 360);
+    d.exec();
 }
 
 QString textoControle(const QString &btn, const QString &eixo) {
@@ -454,28 +520,18 @@ PaginaControles::PaginaControles(QWidget *pai) : QWidget(pai) {
                                "As mudanças valem na próxima vez que o jogo for aberto."));
     nota->setWordWrap(true);
     lay->addWidget(nota);
-    auto *perfil = new QPushButton(QIcon::fromTheme(QStringLiteral("document-save")), tr("Salvar perfil do controle…"));
-    perfil->setToolTip(tr("Grava a coluna Controle como perfil do RetroArch para o controle ligado: "
-                          "vale em qualquer porta e jogo, sempre que esse controle for reconhecido."));
-    auto *restaurarControle = new QPushButton(QIcon::fromTheme(QStringLiteral("document-open")),
-                                              tr("Restaurar perfil do controle…"));
-    restaurarControle->setToolTip(tr("Volta o perfil do controle para um salvo antes, em %1.").arg(Ra::pastaPerfisControle()));
-    auto *salvarTeclado = new QPushButton(QIcon::fromTheme(QStringLiteral("document-save-as")), tr("Salvar perfil do teclado…"));
-    salvarTeclado->setToolTip(tr("Guarda com um nome todas as teclas (jogadores 1 e 2 e atalhos), em %1.")
-                                  .arg(Ra::pastaPerfisTeclado()));
-    auto *restaurarTeclado = new QPushButton(QIcon::fromTheme(QStringLiteral("document-open")), tr("Restaurar perfil do teclado…"));
-    restaurarTeclado->setToolTip(tr("Volta as teclas para as de um perfil salvo."));
+    auto *controle = new QPushButton(QIcon::fromTheme(QStringLiteral("input-gaming")), tr("Controle…"));
+    controle->setToolTip(tr("Perfis salvos do controle: salvar a coluna Controle, restaurar, renomear e excluir."));
+    auto *teclado = new QPushButton(QIcon::fromTheme(QStringLiteral("input-keyboard")), tr("Teclado…"));
+    teclado->setToolTip(tr("Perfis salvos do teclado (jogadores 1 e 2 e atalhos): salvar, restaurar, renomear e excluir."));
     auto *botoes = new QHBoxLayout;
-    botoes->addWidget(perfil);
-    botoes->addWidget(restaurarControle);
-    botoes->addWidget(salvarTeclado);
-    botoes->addWidget(restaurarTeclado);
+    botoes->addWidget(new QLabel(tr("Perfis salvos:")));
+    botoes->addWidget(controle);
+    botoes->addWidget(teclado);
     botoes->addStretch(1);
     lay->addLayout(botoes);
-    connect(perfil, &QPushButton::clicked, this, &PaginaControles::salvarPerfil);
-    connect(restaurarControle, &QPushButton::clicked, this, &PaginaControles::restaurarPerfil);
-    connect(salvarTeclado, &QPushButton::clicked, this, &PaginaControles::salvarPerfilTeclado);
-    connect(restaurarTeclado, &QPushButton::clicked, this, &PaginaControles::restaurarPerfilTeclado);
+    connect(controle, &QPushButton::clicked, this, &PaginaControles::perfisDoControle);
+    connect(teclado, &QPushButton::clicked, this, &PaginaControles::perfisDoTeclado);
 
     connect(m_grupo, &QComboBox::currentIndexChanged, this, &PaginaControles::recarregar);
     connect(m_tabela, &QTableWidget::cellActivated, this, &PaginaControles::editar);
@@ -553,12 +609,12 @@ void PaginaControles::editar(int linha, int coluna) {
     emit teclasMudaram();
 }
 
-void PaginaControles::salvarPerfil() {
+bool PaginaControles::salvarControle(const QString &nome, QString *erro) {
     LeitorControles leitor;
     const QList<LeitorControles::Info> ligados = leitor.dispositivos();
     if (ligados.isEmpty()) {
-        QMessageBox::information(this, tr("Perfil do controle"), tr("Nenhum controle ligado. Ligue o controle e tente de novo."));
-        return;
+        *erro = tr("Nenhum controle ligado. Ligue o controle e tente de novo.");
+        return false;
     }
     int escolhido = 0;
     if (ligados.size() > 1) {
@@ -566,7 +622,10 @@ void PaginaControles::salvarPerfil() {
         for (const auto &c : ligados) nomes << c.nome;
         bool ok = false;
         const QString n = QInputDialog::getItem(this, tr("Perfil do controle"), tr("Controle:"), nomes, 0, false, &ok);
-        if (!ok) return;
+        if (!ok) {
+            *erro = tr("Nenhum controle escolhido.");
+            return false;
+        }
         escolhido = int(nomes.indexOf(n));
     }
     const auto &c = ligados[escolhido];
@@ -577,102 +636,68 @@ void PaginaControles::salvarPerfil() {
         binds[QLatin1String(a.id) + QStringLiteral("_axis")] = Ra::valor(chave + QStringLiteral("_axis"));
     }
     binds[QStringLiteral("menu_toggle_btn")] = Ra::valor(QStringLiteral("input_menu_toggle_btn"));
-    QStringList existentes;
-    for (const auto &p : Ra::perfisControle()) existentes << p.nome;
-    bool ok = false;
-    const QString nomePerfil = QInputDialog::getItem(this, tr("Perfil do controle"),
-                                                     tr("Salvar a coluna Controle como perfil de “%1”.\n"
-                                                        "Linhas “Automático” ficam como estão no perfil.\n\n"
-                                                        "Nome (escolha um da lista para substituir):").arg(c.nome),
-                                                     existentes.isEmpty() ? QStringList{tr("Padrão")} : existentes,
-                                                     0, true, &ok).trimmed();
-    if (!ok || nomePerfil.isEmpty()) return;
-    if (existentes.contains(nomePerfil)
-        && QMessageBox::question(this, tr("Perfil do controle"), tr("Substituir o perfil “%1”?").arg(nomePerfil))
-               != QMessageBox::Yes)
-        return;
-    for (auto it = binds.begin(); it != binds.end();)   // “Automático”: não mexe no que o perfil já tem
+    for (auto it = binds.begin(); it != binds.end();)   // “Automático”: fica o que o perfil ativo já tem
         it = vazio(it.value()) ? binds.erase(it) : std::next(it);
-    QString erro;
-    const QString arq = Ra::salvarPerfilControle(c.nome, c.vendor, c.produto, binds, &erro);
-    if (arq.isEmpty() || !Ra::guardarPerfilControle(nomePerfil, arq, &erro)) {
-        QMessageBox::warning(this, tr("Perfil do controle"), erro);
-        return;
-    }
-    QMessageBox::information(this, tr("Perfil do controle"),
-                             tr("Perfil “%1” salvo. Vale na próxima vez que o RetroArch abrir "
-                                "(ou quando o controle for religado).").arg(nomePerfil));
+    const QString arq = Ra::salvarPerfilControle(c.nome, c.vendor, c.produto, binds, erro);
+    return !arq.isEmpty() && Ra::guardarPerfilControle(nome, arq, erro);
 }
 
-void PaginaControles::restaurarPerfil() {
-    const QList<Ra::PerfilControle> perfis = Ra::perfisControle();
-    if (perfis.isEmpty()) {
-        QMessageBox::information(this, tr("Perfil do controle"),
-                                 tr("Nenhum perfil salvo ainda. Use “Salvar perfil do controle…” primeiro."));
-        return;
+bool PaginaControles::aplicarControle(const QString &nome, QString *erro) {
+    if (Ra::restaurarPerfilControle(nome, erro).isEmpty()) return false;
+    // Os botões da tabela (input_playerN_*_btn/_axis) valem mais que o perfil: sem trocá-los, o que
+    // foi configurado depois (ex.: para outro console) continuaria valendo por cima do perfil restaurado.
+    const QHash<QString, QString> perfil = Ra::bindsPerfilControle(nome);
+    const QString pre = jogador() ? prefixo() : QStringLiteral("input_player1_");
+    const QString nul = QStringLiteral("nul");
+    QHash<QString, QString> v;
+    for (const Acao &a : JOGADOR) {
+        const QString id = QLatin1String(a.id);
+        v[pre + id + QStringLiteral("_btn")] = perfil.value(QStringLiteral("input_") + id + QStringLiteral("_btn"), nul);
+        v[pre + id + QStringLiteral("_axis")] = perfil.value(QStringLiteral("input_") + id + QStringLiteral("_axis"), nul);
     }
-    QStringList itens;
-    for (const auto &p : perfis) itens << tr("%1 — %2").arg(p.nome, p.controle);
-    QStringList nomes;
-    for (const auto &p : perfis) nomes << p.nome;
-    const int i = escolherPerfil(this, tr("Perfil do controle"), tr("Perfis salvos do controle:"), itens, nomes,
-                                 Ra::excluirPerfilControle);
-    if (i < 0) return;
-    const auto &p = perfis[i];
-    if (QMessageBox::question(this, tr("Perfil do controle"),
-                              tr("Trocar o perfil ativo de “%1” pelo perfil “%2”?\nAs teclas do teclado não mudam.")
-                                  .arg(p.controle, p.nome))
-        != QMessageBox::Yes)
-        return;
-    QString erro;
-    if (Ra::restaurarPerfilControle(p.nome, &erro).isEmpty()) {
-        QMessageBox::warning(this, tr("Perfil do controle"), erro);
-        return;
-    }
-    QMessageBox::information(this, tr("Perfil do controle"),
-                             tr("Perfil “%1” restaurado. Vale na próxima vez que o RetroArch abrir "
-                                "(ou quando o controle for religado).").arg(p.nome));
-}
-
-void PaginaControles::salvarPerfilTeclado() {
-    const QStringList existentes = Ra::perfisTeclado();
-    bool ok = false;
-    const QString nome = QInputDialog::getItem(this, tr("Perfil do teclado"),
-                                               tr("Nome do perfil (escolha um da lista para substituir):"),
-                                               existentes.isEmpty() ? QStringList{tr("Meu teclado")} : existentes,
-                                               0, true, &ok).trimmed();
-    if (!ok || nome.isEmpty()) return;
-    if (existentes.contains(nome)
-        && QMessageBox::question(this, tr("Perfil do teclado"), tr("Substituir o perfil “%1”?").arg(nome)) != QMessageBox::Yes)
-        return;
-    QString erro;
-    const QString arq = Ra::salvarPerfilTeclado(nome, &erro);
-    if (arq.isEmpty()) QMessageBox::warning(this, tr("Perfil do teclado"), erro);
-    else QMessageBox::information(this, tr("Perfil do teclado"), tr("Perfil salvo em\n%1").arg(arq));
-}
-
-void PaginaControles::restaurarPerfilTeclado() {
-    const QStringList existentes = Ra::perfisTeclado();
-    if (existentes.isEmpty()) {
-        QMessageBox::information(this, tr("Perfil do teclado"),
-                                 tr("Nenhum perfil salvo ainda. Use “Salvar perfil do teclado…” primeiro."));
-        return;
-    }
-    const int i = escolherPerfil(this, tr("Perfil do teclado"), tr("Perfis salvos do teclado:"), existentes, existentes,
-                                 Ra::excluirPerfilTeclado);
-    if (i < 0) return;
-    const QString nome = existentes[i];
-    if (QMessageBox::question(this, tr("Perfil do teclado"),
-                              tr("Trocar todas as teclas (jogadores 1 e 2 e atalhos) pelas do perfil “%1”?\n"
-                                 "Os botões do controle não mudam.").arg(nome))
-        != QMessageBox::Yes)
-        return;
-    QString erro;
-    if (!Ra::restaurarPerfilTeclado(nome, &erro)) {
-        QMessageBox::warning(this, tr("Perfil do teclado"), erro);
-        return;
-    }
+    v[QStringLiteral("input_menu_toggle_btn")] = perfil.value(QStringLiteral("input_menu_toggle_btn"), nul);
+    Ra::definir(v);
     recarregar();
     emit teclasMudaram();
-    QMessageBox::information(this, tr("Perfil do teclado"), tr("Teclas restauradas. Valem na próxima vez que o jogo for aberto."));
+    return true;
+}
+
+void PaginaControles::perfisDoControle() {
+    const int j = jogador() ? jogador() : 1;
+    AcoesPerfis acoes;
+    acoes.listar = [] {
+        QList<QPair<QString, QString>> l;
+        for (const auto &p : Ra::perfisControle()) l << qMakePair(p.nome, p.controle);
+        return l;
+    };
+    acoes.salvar = [this](const QString &n, QString *e) { return salvarControle(n, e); };
+    acoes.restaurar = [this](const QString &n, QString *e) { return aplicarControle(n, e); };
+    acoes.renomear = [](const QString &a, const QString &b, QString *e) { return Ra::renomearPerfilControle(a, b, e); };
+    acoes.excluir = [](const QString &n, QString *e) { return Ra::excluirPerfilControle(n, e); };
+    gerenciarPerfis(this, tr("Perfis do controle"),
+                    tr("Um perfil do controle guarda a coluna Controle do <b>Jogador %1</b> (o escolhido no alto da "
+                       "página). Restaurar põe esses botões de volta para esse jogador. As teclas não mudam.").arg(j),
+                    tr("Novo perfil"), acoes);
+}
+
+void PaginaControles::perfisDoTeclado() {
+    AcoesPerfis acoes;
+    acoes.listar = [] {
+        QList<QPair<QString, QString>> l;
+        for (const QString &n : Ra::perfisTeclado()) l << qMakePair(n, QString());
+        return l;
+    };
+    acoes.salvar = [](const QString &n, QString *e) { return !Ra::salvarPerfilTeclado(n, e).isEmpty(); };
+    acoes.restaurar = [this](const QString &n, QString *e) {
+        if (!Ra::restaurarPerfilTeclado(n, e)) return false;
+        recarregar();
+        emit teclasMudaram();
+        return true;
+    };
+    acoes.renomear = [](const QString &a, const QString &b, QString *e) { return Ra::renomearPerfilTeclado(a, b, e); };
+    acoes.excluir = [](const QString &n, QString *e) { return Ra::excluirPerfilTeclado(n, e); };
+    gerenciarPerfis(this, tr("Perfis do teclado"),
+                    tr("Um perfil do teclado guarda todas as teclas: jogadores 1 e 2 e os atalhos. "
+                       "Os botões do controle não mudam."),
+                    tr("Meu teclado"), acoes);
 }

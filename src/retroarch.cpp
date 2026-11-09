@@ -519,6 +519,35 @@ bool guardarPerfilControle(const QString &nome, const QString &arquivoAtivo, QSt
     return true;
 }
 
+namespace {
+bool renomearArquivo(const QString &de, const QString &para, QString *erro) {
+    if (QFileInfo::exists(para)) {
+        if (erro) *erro = QStringLiteral("Já existe um perfil com esse nome.");
+        return false;
+    }
+    if (QFile::rename(de, para)) return true;
+    if (erro) *erro = QStringLiteral("Não consegui renomear %1.").arg(de);
+    return false;
+}
+} // namespace
+
+bool renomearPerfilControle(const QString &antigo, const QString &novo, QString *erro) {
+    return renomearArquivo(arquivoPerfilGuardado(antigo), arquivoPerfilGuardado(novo), erro);
+}
+
+bool renomearPerfilTeclado(const QString &antigo, const QString &novo, QString *erro) {
+    return renomearArquivo(arquivoPerfilTeclado(antigo), arquivoPerfilTeclado(novo), erro);
+}
+
+QHash<QString, QString> bindsPerfilControle(const QString &nome) {
+    QHash<QString, QString> v;
+    Cfg c(arquivoPerfilGuardado(nome));
+    if (!c.carregar()) return v;
+    const QStringList chaves = c.chaves();
+    for (const QString &k : chaves) v[k] = c.valor(k);
+    return v;
+}
+
 bool excluirPerfilControle(const QString &nome, QString *erro) {
     if (QFile::remove(arquivoPerfilGuardado(nome))) return true;
     if (erro) *erro = QStringLiteral("Não consegui apagar %1.").arg(arquivoPerfilGuardado(nome));
