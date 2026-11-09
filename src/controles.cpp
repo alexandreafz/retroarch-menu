@@ -364,6 +364,8 @@ int escolherPerfil(QWidget *pai, const QString &titulo, const QString &rotulo, c
     };
     QObject::connect(lista, &QListWidget::currentItemChanged, &d, atualizar);
     atualizar();
+    // Abre largo o bastante para os nomes longos dos perfis (ex.: "8BitDo M30 - Iniciado com o Y+Start - Saturn").
+    d.resize(qMax(640, lista->sizeHintForColumn(0) + 60), 345);
     if (d.exec() != QDialog::Accepted || !lista->currentItem()) return -1;
     return lista->currentItem()->data(Qt::UserRole).toInt();
 }
