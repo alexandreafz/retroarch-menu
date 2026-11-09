@@ -21,12 +21,17 @@ public:
     void recarregar();
     QSize sizeHint() const override { return {720, 450}; }
 
+signals:
+    /** Uma tecla ou botão do controle foi trocado clicando no desenho. */
+    void mudou();
+
 protected:
     bool event(QEvent *e) override;
     void paintEvent(QPaintEvent *e) override;
     void keyPressEvent(QKeyEvent *e) override;
     void keyReleaseEvent(QKeyEvent *e) override;
     void mousePressEvent(QMouseEvent *e) override;
+    void mouseMoveEvent(QMouseEvent *e) override;
     void showEvent(QShowEvent *e) override;
     void hideEvent(QHideEvent *e) override;
     void focusOutEvent(QFocusEvent *e) override;
@@ -35,6 +40,13 @@ private:
     bool apertado(const QString &id) const;
     double eixo(const QString &mais, const QString &menos) const;
     QString rotulo(const QString &id) const;
+    /** Ponto do widget -> coordenadas do desenho (400x260). */
+    QPointF paraDesenho(const QPointF &p) const;
+    /** Id do botão (ou do analógico, "l"/"r") sob o ponto do desenho; vazio se nenhum. */
+    QString idEm(const QPointF &q, bool *analogico = nullptr) const;
+    /** Menu do botão clicado: trocar o botão do controle, a tecla ou voltar ao automático. */
+    void menuDoBotao(const QString &id, const QString &nome, const QPoint &onde);
+    void trocar(const QString &id, const QString &nome, int como);   // 0 controle, 1 tecla, 2 automático
 
     int m_console = 0, m_jogador = 1;
     QHash<QString, QString> m_teclas, m_btn, m_eixo;   // id do RetroPad -> tecla / botão / eixo
@@ -51,6 +63,9 @@ class PaginaEsquemas : public QWidget {
 public:
     explicit PaginaEsquemas(QWidget *pai = nullptr);
     void recarregar();
+
+signals:
+    void mudou();
 
 private:
     QComboBox *m_console;

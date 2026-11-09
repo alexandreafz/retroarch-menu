@@ -398,7 +398,12 @@ PaginaControles::PaginaControles(QWidget *pai) : QWidget(pai) {
     externo->addWidget(abas);
     auto *atual = new QWidget;
     abas->addTab(atual, tr("Configuração atual"));
-    abas->addTab(new PaginaEsquemas, tr("Esquemas dos consoles"));
+    auto *esquemas = new PaginaEsquemas;
+    abas->addTab(esquemas, tr("Esquemas dos consoles"));
+    connect(esquemas, &PaginaEsquemas::mudou, this, [this] {
+        recarregar();
+        emit teclasMudaram();
+    });
     abas->addTab(new PaginaPistola, tr("Pistola (Saturn)"));
     auto *lay = new QVBoxLayout(atual);
     m_grupo = new QComboBox;

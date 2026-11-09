@@ -6,6 +6,8 @@
 #include <QHBoxLayout>
 #include <QKeyEvent>
 #include <QLabel>
+#include <QMenu>
+#include <QMessageBox>
 #include <QPainter>
 #include <QPainterPath>
 #include <QVBoxLayout>
@@ -443,6 +445,7 @@ const QStringList IDS = {
 
 DesenhoControle::DesenhoControle(QWidget *pai) : QWidget(pai) {
     setFocusPolicy(Qt::StrongFocus);
+    setMouseTracking(true);
     setMinimumSize(480, 312);
 }
 
@@ -639,7 +642,7 @@ void DesenhoControle::paintEvent(QPaintEvent *) {
                                   : tr("%1 — núcleo %2 — jogador %3").arg(c.nome, c.nucleo).arg(m_jogador));
     if (!hasFocus())
         p.drawText(rect().adjusted(8, 4, -8, -6), Qt::AlignBottom | Qt::AlignHCenter,
-                   tr("Clique aqui para testar o teclado."));
+                   tr("Clique aqui para testar o teclado; clique num botão para trocar a tecla ou o botão do controle."));
 }
 
 bool DesenhoControle::event(QEvent *e) {
@@ -676,9 +679,131 @@ void DesenhoControle::keyReleaseEvent(QKeyEvent *e) {
     update();
 }
 
-void DesenhoControle::mousePressEvent(QMouseEvent *) {
+namespace {
+QString nomeDaAcao(const QString &id) {
+    static const QHash<QString, QString> nomes = {
+        {QStringLiteral("up"), QObject::tr("Cima")}, {QStringLiteral("down"), QObject::tr("Baixo")},
+        {QStringLiteral("left"), QObject::tr("Esquerda")}, {QStringLiteral("right"), QObject::tr("Direita")},
+        {QStringLiteral("menu_toggle"), QObject::tr("Menu do RetroArch")},
+        {QStringLiteral("l3"), QObject::tr("Apertar o analógico esquerdo")},
+        {QStringLiteral("r3"), QObject::tr("Apertar o analógico direito")},
+    };
+    return nomes.value(id);
+}
+} // namespace
+
+QPointF DesenhoControle::paraDesenho(const QPointF &p) const {
+    const double esc = qMin(width() / LARG, height() / ALT);
+    return (p - QPointF((width() - LARG * esc) / 2, (height() - ALT * esc) / 2)) / esc;
+}
+
+QString DesenhoControle::idEm(const QPointF &q, bool *analogico) const {
+    const Console &c = consoles()[m_console];
+    if (analogico) *analogico = false;
+    for (const Botao &b : c.botoes)
+        if (!b.id.isEmpty() && b.r.adjusted(-2, -2, 2, 2).contains(q)) return b.id;
+    for (const Analogico &a : c.analogicos)
+        if (std::hypot(q.x() - a.c.x(), q.y() - a.c.y()) <= a.raio + 2) {
+            if (analogico) *analogico = true;
+            return a.x;
+        }
+    return {};
+}
+
+void DesenhoControle::mouseMoveEvent(QMouseEvent *e) {
+    setCursor(idEm(paraDesenho(e->position())).isEmpty() ? Qt::ArrowCursor : Qt::PointingHandCursor);
+}
+
+void DesenhoControle::mousePressEvent(QMouseEvent *e) {
     setFocus();
     update();
+    if (e->button() != Qt::LeftButton) return;
+    const QPointF q = paraDesenho(e->position());
+    const Console &c = consoles()[m_console];
+    bool analogico = false;
+    const QString id = idEm(q, &analogico);
+    if (id.isEmpty()) return;
+    const QPoint onde = e->globalPosition().toPoint();
+    if (!analogico) {
+        QString nome;
+        for (const Botao &b : c.botoes)
+            if (b.id == id) nome = b.rotulo;
+        const QString acao = nomeDaAcao(id);
+        menuDoBotao(id, acao.isEmpty() ? QStringLiteral("%1: %2").arg(c.nome, nome) : QStringLiteral("%1: %2").arg(c.nome, acao), onde);
+        return;
+    }
+    // analógico: uma entrada por direção (e o clique, se houver)
+    QMenu menu(this);
+    const QString lado = id == QLatin1String("l") ? tr("esquerdo") : tr("direito");
+    const QList<QPair<QString, QString>> dirs = {
+        {id + QStringLiteral("_y_minus"), tr("↑ para cima")}, {id + QStringLiteral("_y_plus"), tr("↓ para baixo")},
+        {id + QStringLiteral("_x_minus"), tr("← para a esquerda")}, {id + QStringLiteral("_x_plus"), tr("→ para a direita")},
+    };
+    for (const auto &d : dirs) {
+        const QString nome = tr("%1: analógico %2 %3").arg(c.nome, lado, d.second);
+        QMenu *sub = menu.addMenu(tr("Analógico %1 %2").arg(lado, d.second));
+        sub->addAction(tr("Escolher o botão ou eixo do controle…"), this, [=] { trocar(d.first, nome, 0); });
+        sub->addAction(tr("Escolher a tecla…"), this, [=] { trocar(d.first, nome, 1); });
+        sub->addAction(tr("Voltar ao automático (perfil do controle)"), this, [=] { trocar(d.first, nome, 2); });
+    }
+    for (const Analogico &a : c.analogicos)
+        if (a.x == id && !a.clique.isEmpty()) {
+            menu.addSeparator();
+            const QString clique = a.clique;
+            const QString nome = tr("%1: %2").arg(c.nome, nomeDaAcao(clique));
+            QMenu *sub = menu.addMenu(nomeDaAcao(clique));
+            sub->addAction(tr("Escolher o botão do controle…"), this, [=] { trocar(clique, nome, 0); });
+            sub->addAction(tr("Escolher a tecla…"), this, [=] { trocar(clique, nome, 1); });
+            sub->addAction(tr("Voltar ao automático (perfil do controle)"), this, [=] { trocar(clique, nome, 2); });
+        }
+    menu.exec(onde);
+}
+
+void DesenhoControle::menuDoBotao(const QString &id, const QString &nome, const QPoint &onde) {
+    QMenu menu(this);
+    menu.addSection(nome);
+    menu.addAction(QIcon::fromTheme(QStringLiteral("input-gaming")), tr("Escolher o botão do controle…"), this,
+                   [=] { trocar(id, nome, 0); });
+    menu.addAction(QIcon::fromTheme(QStringLiteral("input-keyboard")), tr("Escolher a tecla…"), this, [=] { trocar(id, nome, 1); });
+    menu.addSeparator();
+    menu.addAction(tr("Voltar ao automático (perfil do controle)"), this, [=] { trocar(id, nome, 2); });
+    menu.exec(onde);
+}
+
+void DesenhoControle::trocar(const QString &id, const QString &nome, int como) {
+    // O Home/menu é um atalho geral; o resto é do jogador escolhido.
+    const QString chave = id == QLatin1String("menu_toggle") ? QStringLiteral("input_menu_toggle")
+                                                             : QStringLiteral("input_player%1_").arg(m_jogador) + id;
+    const QString nul = QStringLiteral("nul");
+    QHash<QString, QString> v;
+    if (como == 2) {
+        v[chave + QStringLiteral("_btn")] = nul;
+        v[chave + QStringLiteral("_axis")] = nul;
+    } else {
+        DialogoCaptura d(como == 0, nome, this);
+        if (d.exec() != QDialog::Accepted) return;
+        const bool limpar = d.tipo() == QLatin1String("limpar");
+        if (como == 1) {
+            if (d.tipo() == QLatin1String("key")) {
+                QStringList outros = Ra::usosDaTecla(d.valor());
+                outros.removeAll(chave);
+                if (!outros.isEmpty()
+                    && QMessageBox::question(this, tr("Tecla em uso"),
+                                             tr("A tecla “%1” já é usada em:\n%2\n\nUsar também aqui? As duas ações vão "
+                                                "acontecer juntas quando você apertar.")
+                                                 .arg(d.valor(), outros.join(QLatin1Char('\n'))))
+                           != QMessageBox::Yes)
+                    return;
+            }
+            v[chave] = limpar ? nul : d.valor();
+        } else {
+            v[chave + QStringLiteral("_btn")] = limpar || d.botao().isEmpty() ? nul : d.botao();
+            v[chave + QStringLiteral("_axis")] = limpar || d.eixo().isEmpty() ? nul : d.eixo();
+        }
+    }
+    Ra::definir(v);
+    recarregar();
+    emit mudou();
 }
 
 void DesenhoControle::focusOutEvent(QFocusEvent *e) {
@@ -726,8 +851,9 @@ PaginaEsquemas::PaginaEsquemas(QWidget *pai) : QWidget(pai) {
     lay->addLayout(topo);
     m_desenho = new DesenhoControle;
     lay->addWidget(m_desenho, 1);
+    connect(m_desenho, &DesenhoControle::mudou, this, &PaginaEsquemas::mudou);
     auto *nota = new QLabel(tr("Cada botão mostra a tecla (e o botão do controle, se houver um ligado) que o aciona, "
-                               "pelas configurações atuais e pelo mapeamento do núcleo de cada console. "
+                               "pelas configurações atuais e pelo mapeamento do núcleo de cada console. Clique num botão para trocar a tecla ou o botão do controle. "
                                "Aperte para ver o botão acender: as teclas valem com o desenho selecionado (clique nele)."));
     nota->setWordWrap(true);
     lay->addWidget(nota);

@@ -21,7 +21,8 @@ O menu conversa com o RetroArch pelos comandos de rede (UDP 55355) e pelos arqui
   - *Esquemas dos consoles*: o desenho do controle de cada console (Mega Drive, SNES, Nintendo 64,
     PlayStation, Saturn, Dreamcast, GBA, Game Boy, DS, PSP, 3DS, Atari 2600 e Supermodel, além do
     controle 8BitDo M30) com a tecla
-    e o botão do controle de cada botão. O botão acende quando é apertado, no teclado ou no controle.
+    e o botão do controle de cada botão. O botão acende quando é apertado, no teclado ou no controle,
+    e clicar nele permite trocar o botão do controle ou a tecla dessa ação.
   - *Pistola (Saturn)*: liga, jogo a jogo, a pistola **Virtua Gun** ou **Stunner** do núcleo Beetle Saturn
     com o mouse como pistola do jogador 1 (Virtua Cop, Die Hard Arcade, House of the Dead…). Configura os
     botões da pistola (gatilho, recarregar e Start) no mouse, no teclado e no controle, e a mira na tela.
