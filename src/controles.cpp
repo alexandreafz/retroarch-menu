@@ -601,6 +601,16 @@ void PaginaControles::editar(int linha, int coluna) {
         v[chave] = d.tipo() == QLatin1String("limpar") ? nul : d.valor();
     } else {
         const bool limpar = d.tipo() == QLatin1String("limpar");
+        if (!limpar && !d.botao().isEmpty()) {
+            QStringList nomes;
+            for (const QString &o : Ra::usosDoBotao(d.botao(), chave)) nomes << QStringLiteral("• ") + rotuloDaChave(o);
+            if (!nomes.isEmpty()
+                && QMessageBox::question(this, tr("Botão em uso"),
+                                         tr("Esse botão do controle já é usado em:\n%1\n\nUsar também aqui? As duas ações vão "
+                                            "acontecer juntas quando você apertar.").arg(nomes.join(QLatin1Char('\n'))))
+                       != QMessageBox::Yes)
+                return;
+        }
         v[chave + QStringLiteral("_btn")] = limpar || d.botao().isEmpty() ? nul : d.botao();
         v[chave + QStringLiteral("_axis")] = limpar || d.eixo().isEmpty() ? nul : d.eixo();
     }
@@ -635,7 +645,12 @@ bool PaginaControles::salvarControle(const QString &nome, QString *erro) {
         binds[QLatin1String(a.id) + QStringLiteral("_btn")] = Ra::valor(chave + QStringLiteral("_btn"));
         binds[QLatin1String(a.id) + QStringLiteral("_axis")] = Ra::valor(chave + QStringLiteral("_axis"));
     }
-    binds[QStringLiteral("menu_toggle_btn")] = Ra::valor(QStringLiteral("input_menu_toggle_btn"));
+    // O botão de abrir o menu só vai junto se não for também um botão de jogo (senão o jogo abre o menu).
+    const QString menu = Ra::valor(QStringLiteral("input_menu_toggle_btn"));
+    bool menuEmUso = false;
+    for (auto it = binds.cbegin(); it != binds.cend(); ++it)
+        if (it.key().endsWith(QLatin1String("_btn")) && it.value() == menu) menuEmUso = true;
+    if (!menuEmUso) binds[QStringLiteral("menu_toggle_btn")] = menu;
     for (auto it = binds.begin(); it != binds.end();)   // “Automático”: fica o que o perfil ativo já tem
         it = vazio(it.value()) ? binds.erase(it) : std::next(it);
     const QString arq = Ra::salvarPerfilControle(c.nome, c.vendor, c.produto, binds, erro);
@@ -655,7 +670,11 @@ bool PaginaControles::aplicarControle(const QString &nome, QString *erro) {
         v[pre + id + QStringLiteral("_btn")] = perfil.value(QStringLiteral("input_") + id + QStringLiteral("_btn"), nul);
         v[pre + id + QStringLiteral("_axis")] = perfil.value(QStringLiteral("input_") + id + QStringLiteral("_axis"), nul);
     }
-    v[QStringLiteral("input_menu_toggle_btn")] = perfil.value(QStringLiteral("input_menu_toggle_btn"), nul);
+    // O botão do menu não pode ser um botão de jogo: se for, fica sem botão (o F1 continua abrindo o menu).
+    QString menu = perfil.value(QStringLiteral("input_menu_toggle_btn"), nul);
+    for (auto it = v.cbegin(); it != v.cend(); ++it)
+        if (it.key().endsWith(QLatin1String("_btn")) && it.value() == menu) menu = nul;
+    v[QStringLiteral("input_menu_toggle_btn")] = menu;
     Ra::definir(v);
     recarregar();
     emit teclasMudaram();

@@ -797,6 +797,17 @@ void DesenhoControle::trocar(const QString &id, const QString &nome, int como) {
             }
             v[chave] = limpar ? nul : d.valor();
         } else {
+            if (!limpar && !d.botao().isEmpty()) {
+                QStringList outros = Ra::usosDoBotao(d.botao(), chave);
+                for (QString &o : outros) o = QStringLiteral("• ") + o.mid(6);   // sem "input_"
+                if (!outros.isEmpty()
+                    && QMessageBox::question(this, tr("Botão em uso"),
+                                             tr("Esse botão do controle já é usado em:\n%1\n\nUsar também aqui? As duas "
+                                                "ações vão acontecer juntas quando você apertar.")
+                                                 .arg(outros.join(QLatin1Char('\n'))))
+                           != QMessageBox::Yes)
+                    return;
+            }
             v[chave + QStringLiteral("_btn")] = limpar || d.botao().isEmpty() ? nul : d.botao();
             v[chave + QStringLiteral("_axis")] = limpar || d.eixo().isEmpty() ? nul : d.eixo();
         }

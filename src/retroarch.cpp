@@ -193,6 +193,26 @@ void definir(const QHash<QString, QString> &valores) {
     salvarPrincipal(p);
 }
 
+QStringList usosDoBotao(const QString &botao, const QString &chave) {
+    if (botao.isEmpty() || botao == QLatin1String("nul")) return {};
+    static const QRegularExpression jogador(QStringLiteral("^input_player(\\d+)_"));
+    const QString meu = jogador.match(chave).captured(1);   // vazio = atalho geral
+    const Cfg p = principal(), e = extra();
+    QStringList chaves = p.chaves() + e.chaves();
+    chaves.removeDuplicates();
+    QStringList usos;
+    for (const QString &k : std::as_const(chaves)) {
+        if (!k.startsWith(QLatin1String("input_")) || !k.endsWith(QLatin1String("_btn"))) continue;
+        const QString acao = k.chopped(4);
+        if (acao == chave) continue;
+        const QString deles = jogador.match(acao).captured(1);
+        if (!deles.isEmpty() && !meu.isEmpty() && deles != meu) continue;   // outro jogador, outro controle
+        if ((e.tem(k) ? e.valor(k) : p.valor(k)) == botao) usos << acao;
+    }
+    usos.sort();
+    return usos;
+}
+
 QStringList usosDaTecla(const QString &tecla) {
     const Cfg p = principal(), e = extra();
     QStringList chaves = p.chaves() + e.chaves();

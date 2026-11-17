@@ -80,6 +80,11 @@ void definir(const QHash<QString, QString> &valores);
 /** Ações (chaves input_…) que usam esta tecla; só conta o que é tecla de verdade (tem um _btn ao lado). */
 QStringList usosDaTecla(const QString &tecla);
 /**
+ * Ações que já usam este botão do controle (chaves input_…_btn com esse valor) e que valem junto com
+ * "chave" (input_playerN_x ou input_atalho): as do mesmo jogador e os atalhos gerais. Sem o "_btn".
+ */
+QStringList usosDoBotao(const QString &botao, const QString &chave);
+/**
  * Perfil do controle (autoconfiguração do RetroArch), gravado em pastaPerfis()/udev.
  * Como o RetroArch só lê uma pasta de perfis, ela recebe atalhos (symlinks) para os perfis prontos
  * dele e joypad_autoconfig_dir passa a apontar para ela. "binds": "b_btn" -> "0", "l2_axis" -> "+5"…
