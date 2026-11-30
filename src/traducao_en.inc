@@ -83,7 +83,7 @@ const Par PARES[] = {
     {"Atualizar todos os instalados", "Update all installed"},
     {"Atualização disponível", "Update available"},
     {"Automático", "Automatic"},
-    {"Autor: Alexandre Ferreira · Licença MIT<br>Página do projeto: %1", "Author: Alexandre Ferreira · MIT License<br>Project page: %1"},
+    {"Autor: Alexandre Ferreira · Licença MIT<br>GitHub: %1<br>Página do projeto: %2", "Author: Alexandre Ferreira · MIT License<br>GitHub: %1<br>Project page: %2"},
     {"Azul", "Blue"},
     {"Ação", "Action"},
     {"B", "B"},

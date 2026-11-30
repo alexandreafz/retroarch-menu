@@ -154,6 +154,7 @@ If RetroArch Menu helped you, consider buying me a coffee:
 ### Author and license
 
 Made by **Alexandre Ferreira** — <https://github.com/alexandreafz/alexandreafz>.
+Project page: <https://github.com/alexandreafz/retroarch-menu>.
 Released under the [MIT License](LICENSE).
 
 *RetroArch Menu is an independent project, not affiliated with or endorsed by libretro or RetroArch.
@@ -309,6 +310,7 @@ Se o Menu do RetroArch te ajudou, considere me pagar um café:
 ### Autor e licença
 
 Feito por **Alexandre Ferreira** — <https://github.com/alexandreafz/alexandreafz>.
+Página do projeto: <https://github.com/alexandreafz/retroarch-menu>.
 Distribuído sob a [Licença MIT](LICENSE).
 
 *O Menu do RetroArch é um projeto independente, sem ligação com o libretro ou o RetroArch nem

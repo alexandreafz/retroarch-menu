@@ -1190,8 +1190,10 @@ QWidget *Janela::criarPaginaOpcoes() {
     sobre->setWordWrap(true);
     lay->addWidget(sobre);
     const QString site = QStringLiteral("https://github.com/alexandreafz/retroarch-menu");
-    auto *autor = new QLabel(T("Autor: Alexandre Ferreira · Licença MIT<br>Página do projeto: %1")
-                                 .arg(QStringLiteral("<a href=\"%1\">%1</a>").arg(site)));
+    const QString perfil = QStringLiteral("https://github.com/alexandreafz/alexandreafz");
+    const QString link = QStringLiteral("<a href=\"%1\">%1</a>");
+    auto *autor = new QLabel(T("Autor: Alexandre Ferreira · Licença MIT<br>GitHub: %1<br>Página do projeto: %2")
+                                 .arg(link.arg(perfil), link.arg(site)));
     autor->setOpenExternalLinks(true);
     autor->setTextInteractionFlags(Qt::TextBrowserInteraction);
     lay->addWidget(autor);
