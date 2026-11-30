@@ -1,3 +1,4 @@
+#include "traducao.h"
 #include "janela.h"
 #include "atalho.h"
 #include "controles.h"
@@ -68,14 +69,14 @@ QPixmap miniatura(const QString &png, const QSize &tam, const QString &texto) {
 } // namespace
 
 Janela::Janela(QWidget *pai) : QMainWindow(pai) {
-    setWindowTitle(tr("Menu do RetroArch"));
+    setWindowTitle(T("Menu do RetroArch"));
     setWindowIcon(QIcon::fromTheme(QStringLiteral("org.libretro.RetroArch"), QIcon::fromTheme(QStringLiteral("input-gaming"))));
     resize(980, 640);
 
     if (!Ra::instalado())
         QMessageBox::warning(this, windowTitle(), Ra::usaFlatpak()
-            ? tr("O RetroArch do flatpak (org.libretro.RetroArch) não foi encontrado. Veja em Opções.")
-            : tr("O comando retroarch não foi encontrado. Veja em Opções."));
+            ? T("O RetroArch do flatpak (org.libretro.RetroArch) não foi encontrado. Veja em Opções.")
+            : T("O comando retroarch não foi encontrado. Veja em Opções."));
     Ra::prepararComandos();
 
     auto *central = new QWidget;
@@ -90,14 +91,14 @@ Janela::Janela(QWidget *pai) : QMainWindow(pai) {
     setCentralWidget(central);
 
     const QList<QPair<QString, QString>> itens = {
-        {tr("Jogo"), QStringLiteral("media-playback-start")},
-        {tr("Carregar jogo"), QStringLiteral("document-open")},
-        {tr("Saves"), QStringLiteral("document-save")},
-        {tr("Filtros"), QStringLiteral("color-management")},
-        {tr("Controles"), QStringLiteral("input-gaming")},
-        {tr("Núcleos"), QStringLiteral("preferences-plugin")},
-        {tr("Netplay"), QStringLiteral("network-workgroup")},
-        {tr("Opções"), QStringLiteral("configure")},
+        {T("Jogo"), QStringLiteral("media-playback-start")},
+        {T("Carregar jogo"), QStringLiteral("document-open")},
+        {T("Saves"), QStringLiteral("document-save")},
+        {T("Filtros"), QStringLiteral("color-management")},
+        {T("Controles"), QStringLiteral("input-gaming")},
+        {T("Núcleos"), QStringLiteral("preferences-plugin")},
+        {T("Netplay"), QStringLiteral("network-workgroup")},
+        {T("Opções"), QStringLiteral("configure")},
     };
     for (const auto &i : itens) new QListWidgetItem(QIcon::fromTheme(i.second), i.first, menu);
     m_paginas->addWidget(criarPaginaJogo());
@@ -152,33 +153,33 @@ void Janela::atualizarStatus() {
     QString t, d;
     switch (m_status.tipo) {
     case Status::Fechado:
-        t = tr("RetroArch fechado");
-        d = tr("Escolha um jogo em “Carregar jogo”.");
+        t = T("RetroArch fechado");
+        d = T("Escolha um jogo em “Carregar jogo”.");
         break;
     case Status::SemComandos:
-        t = tr("RetroArch aberto sem os comandos do menu");
-        d = tr("Ele foi aberto antes de o menu ligar os comandos. Feche e abra de novo (pelo menu ou não) "
+        t = T("RetroArch aberto sem os comandos do menu");
+        d = T("Ele foi aberto antes de o menu ligar os comandos. Feche e abra de novo (pelo menu ou não) "
                "para poder salvar, carregar e trocar filtros daqui.");
         break;
     case Status::SemJogo:
-        t = tr("RetroArch aberto, sem jogo");
-        d = tr("Escolha um jogo em “Carregar jogo”.");
+        t = T("RetroArch aberto, sem jogo");
+        d = T("Escolha um jogo em “Carregar jogo”.");
         break;
     case Status::Jogando:
     case Status::Pausado:
         t = m_status.jogo;
-        d = tr("Sistema: %1 — %2").arg(m_status.sistema,
-                                      m_status.tipo == Status::Pausado ? tr("pausado enquanto o menu está na frente")
-                                                                       : tr("rodando"));
+        d = T("Sistema: %1 — %2").arg(m_status.sistema,
+                                      m_status.tipo == Status::Pausado ? T("pausado enquanto o menu está na frente")
+                                                                       : T("rodando"));
         break;
     }
     m_titulo->setText(t);
     m_detalhe->setText(d);
     for (QPushButton *b : std::as_const(m_soComJogo)) b->setEnabled(m_status.temJogo());
-    m_voltar->setText(m_status.temJogo() ? tr("Voltar ao jogo (Esc)") : tr("Fechar o menu (Esc)"));
+    m_voltar->setText(m_status.temJogo() ? T("Voltar ao jogo (Esc)") : T("Fechar o menu (Esc)"));
     m_abrirRa->setEnabled(m_status.tipo == Status::Fechado);
     m_sairRa->setEnabled(m_status.tipo != Status::Fechado);
-    m_barra->setText(m_status.temJogo() ? tr("Jogando: %1").arg(m_status.jogo) : t);
+    m_barra->setText(m_status.temJogo() ? T("Jogando: %1").arg(m_status.jogo) : t);
     m_salvar->setEnabled(m_status.temJogo());
 }
 
@@ -210,15 +211,15 @@ QWidget *Janela::criarPaginaJogo() {
     lay->addWidget(m_detalhe);
     lay->addSpacing(12);
 
-    auto *voltar = m_voltar = botao(tr("Voltar ao jogo (Esc)"), QStringLiteral("go-previous"));
-    auto *captura = botao(tr("Captura de tela"), QStringLiteral("camera-photo"));
-    auto *fecharJogo = botao(tr("Fechar o jogo"), QStringLiteral("media-playback-stop"));
-    m_abrirRa = botao(tr("Abrir o RetroArch sem jogo (sem tecla)"), QStringLiteral("org.libretro.RetroArch"));
-    m_sairRa = botao(tr("Sair do RetroArch"), QStringLiteral("application-exit"));
+    auto *voltar = m_voltar = botao(T("Voltar ao jogo (Esc)"), QStringLiteral("go-previous"));
+    auto *captura = botao(T("Captura de tela"), QStringLiteral("camera-photo"));
+    auto *fecharJogo = botao(T("Fechar o jogo"), QStringLiteral("media-playback-stop"));
+    m_abrirRa = botao(T("Abrir o RetroArch sem jogo (sem tecla)"), QStringLiteral("org.libretro.RetroArch"));
+    m_sairRa = botao(T("Sair do RetroArch"), QStringLiteral("application-exit"));
     m_soComJogo = {captura, fecharJogo};
-    registrarTecla(captura, tr("Captura de tela"), QStringLiteral("input_screenshot"));
-    registrarTecla(fecharJogo, tr("Fechar o jogo"), QStringLiteral("input_close_content"));
-    registrarTecla(m_sairRa, tr("Sair do RetroArch"), QStringLiteral("input_exit_emulator"));
+    registrarTecla(captura, T("Captura de tela"), QStringLiteral("input_screenshot"));
+    registrarTecla(fecharJogo, T("Fechar o jogo"), QStringLiteral("input_close_content"));
+    registrarTecla(m_sairRa, T("Sair do RetroArch"), QStringLiteral("input_exit_emulator"));
 
     // Botão que manda um comando ao jogo; o texto ganha a tecla do RetroArch (registrarTecla).
     auto comandoBotao = [this](const QString &texto, const QString &icone, const QString &chave,
@@ -237,46 +238,46 @@ QWidget *Janela::criarPaginaJogo() {
     };
 
     lay->addWidget(voltar);
-    lay->addWidget(grupo(tr("Jogo"), {
-        comandoBotao(tr("Reiniciar o jogo"), QStringLiteral("view-refresh"), QStringLiteral("input_reset"),
-                     QStringLiteral("RESET"), tr("Jogo reiniciado.")),
-        comandoBotao(tr("Tela cheia / janela"), QStringLiteral("view-fullscreen"), QStringLiteral("input_toggle_fullscreen"),
-                     QStringLiteral("FULLSCREEN_TOGGLE"), tr("Tela cheia / janela trocada.")),
+    lay->addWidget(grupo(T("Jogo"), {
+        comandoBotao(T("Reiniciar o jogo"), QStringLiteral("view-refresh"), QStringLiteral("input_reset"),
+                     QStringLiteral("RESET"), T("Jogo reiniciado.")),
+        comandoBotao(T("Tela cheia / janela"), QStringLiteral("view-fullscreen"), QStringLiteral("input_toggle_fullscreen"),
+                     QStringLiteral("FULLSCREEN_TOGGLE"), T("Tela cheia / janela trocada.")),
         captura,
-        comandoBotao(tr("Menu do RetroArch"), QStringLiteral("application-menu"), QStringLiteral("input_menu_toggle"),
-                     QStringLiteral("MENU_TOGGLE"), tr("Menu do RetroArch aberto/fechado na janela dele.")),
+        comandoBotao(T("Menu do RetroArch"), QStringLiteral("application-menu"), QStringLiteral("input_menu_toggle"),
+                     QStringLiteral("MENU_TOGGLE"), T("Menu do RetroArch aberto/fechado na janela dele.")),
         fecharJogo,
         m_sairRa,
     }));
-    lay->addWidget(grupo(tr("Som"), {
-        comandoBotao(tr("Mudo"), QStringLiteral("audio-volume-muted"), QStringLiteral("input_audio_mute"),
-                     QStringLiteral("MUTE"), tr("Mudo ligado/desligado.")),
-        comandoBotao(tr("Volume +"), QStringLiteral("audio-volume-high"), QStringLiteral("input_volume_up"),
-                     QStringLiteral("VOLUME_UP"), tr("Volume do RetroArch aumentado.")),
-        comandoBotao(tr("Volume −"), QStringLiteral("audio-volume-low"), QStringLiteral("input_volume_down"),
-                     QStringLiteral("VOLUME_DOWN"), tr("Volume do RetroArch diminuído.")),
+    lay->addWidget(grupo(T("Som"), {
+        comandoBotao(T("Mudo"), QStringLiteral("audio-volume-muted"), QStringLiteral("input_audio_mute"),
+                     QStringLiteral("MUTE"), T("Mudo ligado/desligado.")),
+        comandoBotao(T("Volume +"), QStringLiteral("audio-volume-high"), QStringLiteral("input_volume_up"),
+                     QStringLiteral("VOLUME_UP"), T("Volume do RetroArch aumentado.")),
+        comandoBotao(T("Volume −"), QStringLiteral("audio-volume-low"), QStringLiteral("input_volume_down"),
+                     QStringLiteral("VOLUME_DOWN"), T("Volume do RetroArch diminuído.")),
     }));
-    lay->addWidget(grupo(tr("Velocidade"), {
-        comandoBotao(tr("Acelerar"), QStringLiteral("media-seek-forward"), QStringLiteral("input_toggle_fast_forward"),
-                     QStringLiteral("FAST_FORWARD"), tr("Acelerar ligado/desligado (aperte de novo para voltar ao normal).")),
-        comandoBotao(tr("Câmera lenta"), QStringLiteral("media-seek-backward"), QStringLiteral("input_toggle_slowmotion"),
-                     QStringLiteral("SLOWMOTION"), tr("Câmera lenta ligada/desligada.")),
-        comandoBotao(tr("Pausa"), QStringLiteral("media-playback-pause"), QStringLiteral("input_pause_toggle"),
-                     QStringLiteral("PAUSE_TOGGLE"), tr("Pausa ligada/desligada.")),
+    lay->addWidget(grupo(T("Velocidade"), {
+        comandoBotao(T("Acelerar"), QStringLiteral("media-seek-forward"), QStringLiteral("input_toggle_fast_forward"),
+                     QStringLiteral("FAST_FORWARD"), T("Acelerar ligado/desligado (aperte de novo para voltar ao normal).")),
+        comandoBotao(T("Câmera lenta"), QStringLiteral("media-seek-backward"), QStringLiteral("input_toggle_slowmotion"),
+                     QStringLiteral("SLOWMOTION"), T("Câmera lenta ligada/desligada.")),
+        comandoBotao(T("Pausa"), QStringLiteral("media-playback-pause"), QStringLiteral("input_pause_toggle"),
+                     QStringLiteral("PAUSE_TOGGLE"), T("Pausa ligada/desligada.")),
     }));
-    lay->addWidget(grupo(tr("Disco (jogos de vários CDs)"), {
-        comandoBotao(tr("Abrir/fechar a bandeja"), QStringLiteral("media-eject"), QStringLiteral("input_disk_eject_toggle"),
-                     QStringLiteral("DISK_EJECT_TOGGLE"), tr("Bandeja aberta/fechada.")),
-        comandoBotao(tr("Próximo disco"), QStringLiteral("go-next"), QStringLiteral("input_disk_next"),
-                     QStringLiteral("DISK_NEXT"), tr("Próximo disco escolhido (feche a bandeja).")),
-        comandoBotao(tr("Disco anterior"), QStringLiteral("go-previous"), QStringLiteral("input_disk_prev"),
-                     QStringLiteral("DISK_PREV"), tr("Disco anterior escolhido (feche a bandeja).")),
+    lay->addWidget(grupo(T("Disco (jogos de vários CDs)"), {
+        comandoBotao(T("Abrir/fechar a bandeja"), QStringLiteral("media-eject"), QStringLiteral("input_disk_eject_toggle"),
+                     QStringLiteral("DISK_EJECT_TOGGLE"), T("Bandeja aberta/fechada.")),
+        comandoBotao(T("Próximo disco"), QStringLiteral("go-next"), QStringLiteral("input_disk_next"),
+                     QStringLiteral("DISK_NEXT"), T("Próximo disco escolhido (feche a bandeja).")),
+        comandoBotao(T("Disco anterior"), QStringLiteral("go-previous"), QStringLiteral("input_disk_prev"),
+                     QStringLiteral("DISK_PREV"), T("Disco anterior escolhido (feche a bandeja).")),
     }));
-    lay->addWidget(grupo(tr("Outros"), {
-        comandoBotao(tr("Mostrar FPS"), QStringLiteral("view-statistics"), QStringLiteral("input_fps_toggle"),
-                     QStringLiteral("FPS_TOGGLE"), tr("Contador de quadros ligado/desligado.")),
-        comandoBotao(tr("Liga/desliga o shader"), QStringLiteral("color-management"), QStringLiteral("input_shader_toggle"),
-                     QStringLiteral("SHADER_TOGGLE"), tr("Shader ligado/desligado.")),
+    lay->addWidget(grupo(T("Outros"), {
+        comandoBotao(T("Mostrar FPS"), QStringLiteral("view-statistics"), QStringLiteral("input_fps_toggle"),
+                     QStringLiteral("FPS_TOGGLE"), T("Contador de quadros ligado/desligado.")),
+        comandoBotao(T("Liga/desliga o shader"), QStringLiteral("color-management"), QStringLiteral("input_shader_toggle"),
+                     QStringLiteral("SHADER_TOGGLE"), T("Shader ligado/desligado.")),
         m_abrirRa,
     }));
     lay->addStretch(1);
@@ -284,7 +285,7 @@ QWidget *Janela::criarPaginaJogo() {
     connect(voltar, &QPushButton::clicked, this, &QWidget::close);
     connect(captura, &QPushButton::clicked, this, [this] {
         Ra::comando(QStringLiteral("SCREENSHOT"));
-        m_barra->setText(tr("Captura salva na pasta screenshots do RetroArch."));
+        m_barra->setText(T("Captura salva na pasta screenshots do RetroArch."));
     });
     connect(fecharJogo, &QPushButton::clicked, this, [this] {
         Ra::comando(QStringLiteral("CLOSE_CONTENT"));
@@ -292,17 +293,17 @@ QWidget *Janela::criarPaginaJogo() {
     });
     connect(m_abrirRa, &QPushButton::clicked, this, [this] {
         if (!Ra::abrir()) {
-            QMessageBox::warning(this, windowTitle(), tr("Não consegui abrir o RetroArch."));
+            QMessageBox::warning(this, windowTitle(), T("Não consegui abrir o RetroArch."));
             return;
         }
-        m_barra->setText(tr("Abrindo o RetroArch…"));
+        m_barra->setText(T("Abrindo o RetroArch…"));
         QTimer::singleShot(3000, this, &Janela::atualizarStatus);
     });
     connect(m_sairRa, &QPushButton::clicked, this, [this] {
         QApplication::setOverrideCursor(Qt::WaitCursor);
         const bool ok = Ra::fechar();
         QApplication::restoreOverrideCursor();
-        if (!ok) QMessageBox::warning(this, windowTitle(), tr("O RetroArch não fechou. Feche pela janela dele."));
+        if (!ok) QMessageBox::warning(this, windowTitle(), T("O RetroArch não fechou. Feche pela janela dele."));
         atualizarStatus();
     });
     return w;
@@ -349,8 +350,8 @@ QString nomeDaTecla(const QString &ra, const QKeySequence &k) {
         {QStringLiteral("add"), QStringLiteral("Num +")}, {QStringLiteral("kp_plus"), QStringLiteral("Num +")},
         {QStringLiteral("subtract"), QStringLiteral("Num −")}, {QStringLiteral("kp_minus"), QStringLiteral("Num −")},
         {QStringLiteral("multiply"), QStringLiteral("Num *")}, {QStringLiteral("divide"), QStringLiteral("Num /")},
-        {QStringLiteral("space"), QStringLiteral("Espaço")}, {QStringLiteral("escape"), QStringLiteral("Esc")},
-        {QStringLiteral("comma"), QStringLiteral("vírgula")}, {QStringLiteral("period"), QStringLiteral("ponto")},
+        {QStringLiteral("space"), T("Espaço")}, {QStringLiteral("escape"), QStringLiteral("Esc")},
+        {QStringLiteral("comma"), T("vírgula")}, {QStringLiteral("period"), T("ponto")},
         {QStringLiteral("enter"), QStringLiteral("Enter")},
     };
     if (nomes.contains(ra)) return nomes[ra];
@@ -375,14 +376,14 @@ void Janela::atualizarTeclas() {
     for (const BotaoComTecla &b : std::as_const(m_botoesComTecla)) {
         const QString ra = Ra::valor(b.chave);
         if (ra.isEmpty() || ra == QLatin1String("nul")) {
-            b.botao->setText(tr("%1 (sem tecla)").arg(b.texto));
+            b.botao->setText(T("%1 (sem tecla)").arg(b.texto));
             continue;
         }
         const QKeySequence k = teclaQt(ra);
         const QString nome = nomeDaTecla(ra, k);
         const bool aciona = !k.isEmpty() && podeAcionarNoMenu(ra);
         b.botao->setText(aciona ? QStringLiteral("%1 (%2)").arg(b.texto, nome)
-                                : tr("%1 (%2 no jogo)").arg(b.texto, nome));
+                                : T("%1 (%2 no jogo)").arg(b.texto, nome));
         if (!aciona) continue;
         auto *sc = new QShortcut(k, this);
         connect(sc, &QShortcut::activated, b.botao, [bt = b.botao] {
@@ -405,22 +406,22 @@ QWidget *Janela::criarPaginaCarregar() {
     m_recentes = new QListWidget;
     m_recentes->setAlternatingRowColors(true);
     auto *linhaRecentes = new QHBoxLayout;
-    auto *tirar = new QPushButton(QIcon::fromTheme(QStringLiteral("list-remove")), tr("Tirar este da lista"));
-    auto *apagarTodos = new QPushButton(QIcon::fromTheme(QStringLiteral("edit-clear-history")), tr("Apagar todos os recentes"));
+    auto *tirar = new QPushButton(QIcon::fromTheme(QStringLiteral("list-remove")), T("Tirar este da lista"));
+    auto *apagarTodos = new QPushButton(QIcon::fromTheme(QStringLiteral("edit-clear-history")), T("Apagar todos os recentes"));
     linhaRecentes->addWidget(tirar);
     linhaRecentes->addStretch(1);
     linhaRecentes->addWidget(apagarTodos);
     lr->addWidget(m_recentes, 1);
     lr->addLayout(linhaRecentes);
-    m_abasCarregar->addTab(abaRecentes, tr("Recentes"));
+    m_abasCarregar->addTab(abaRecentes, T("Recentes"));
     auto apagarRecentes = [this](const QString &jogo, const QString &core) {
-        const QString pergunta = jogo.isEmpty() ? tr("Apagar todos os jogos recentes?")
-                                                : tr("Tirar “%1” dos recentes?").arg(nomeJogo(jogo));
+        const QString pergunta = jogo.isEmpty() ? T("Apagar todos os jogos recentes?")
+                                                : T("Tirar “%1” dos recentes?").arg(nomeJogo(jogo));
         const QString aviso = Ra::processoAberto()
-            ? tr("\n\nO RetroArch está aberto: se você abrir outro jogo por dentro dele, ele pode trazer a lista antiga de volta.")
+            ? T("\n\nO RetroArch está aberto: se você abrir outro jogo por dentro dele, ele pode trazer a lista antiga de volta.")
             : QString();
         if (QMessageBox::question(this, windowTitle(), pergunta + aviso) != QMessageBox::Yes) return;
-        if (!Ra::apagarHistorico(jogo, core)) QMessageBox::warning(this, windowTitle(), tr("Não consegui gravar a lista de recentes."));
+        if (!Ra::apagarHistorico(jogo, core)) QMessageBox::warning(this, windowTitle(), T("Não consegui gravar a lista de recentes."));
         preencherRecentes();
     };
     connect(tirar, &QPushButton::clicked, this, [=] {
@@ -442,15 +443,15 @@ QWidget *Janela::criarPaginaCarregar() {
 
     for (int c = 1; c < m_arquivos->columnCount(); ++c) m_arvore->hideColumn(c);
     m_arvore->setHeaderHidden(true);
-    m_abasCarregar->addTab(m_arvore, tr("Pasta de jogos"));
+    m_abasCarregar->addTab(m_arvore, T("Pasta de jogos"));
     lay->addWidget(m_abasCarregar, 1);
 
     auto *linha = new QHBoxLayout;
     m_cores = new QComboBox;
     m_cores->setSizeAdjustPolicy(QComboBox::AdjustToContents);
-    auto *jogarBt = botao(tr("Jogar"), QStringLiteral("media-playback-start"));
+    auto *jogarBt = botao(T("Jogar"), QStringLiteral("media-playback-start"));
     jogarBt->setDefault(true);
-    linha->addWidget(new QLabel(tr("Core:")));
+    linha->addWidget(new QLabel(T("Core:")));
     linha->addWidget(m_cores, 1);
     linha->addWidget(jogarBt);
     lay->addLayout(linha);
@@ -500,7 +501,7 @@ QString Janela::pastaDeJogos() const {
 void Janela::mostrarPastaDeJogos() {
     const QString raiz = pastaDeJogos();
     m_arvore->setRootIndex(m_arquivos->setRootPath(raiz));
-    m_rotuloPasta->setText(tr("Pasta de jogos: %1 (muda em Opções)").arg(raiz));
+    m_rotuloPasta->setText(T("Pasta de jogos: %1 (muda em Opções)").arg(raiz));
 }
 
 void Janela::preencherRecentes() {
@@ -549,23 +550,23 @@ void Janela::jogar(const QString &jogo, const QString &core, int slotParaCarrega
     if (Ra::processoAberto()) {
         if (m_status.temJogo()) {
             const auto r = QMessageBox::question(this, windowTitle(),
-                tr("Fechar “%1” para abrir o outro jogo?\nO ponto em que você está fica no save automático.").arg(m_status.jogo));
+                T("Fechar “%1” para abrir o outro jogo?\nO ponto em que você está fica no save automático.").arg(m_status.jogo));
             if (r != QMessageBox::Yes) return;
         }
         QApplication::setOverrideCursor(Qt::WaitCursor);
         const bool ok = Ra::fechar();
         QApplication::restoreOverrideCursor();
         if (!ok) {
-            QMessageBox::warning(this, windowTitle(), tr("O RetroArch não fechou. Feche pela janela dele e tente de novo."));
+            QMessageBox::warning(this, windowTitle(), T("O RetroArch não fechou. Feche pela janela dele e tente de novo."));
             return;
         }
     }
     QSettings().setValue(QStringLiteral("cores/") + QFileInfo(jogo).absolutePath(), core);
     if (!Ra::abrir(core, jogo, extras)) {
-        QMessageBox::warning(this, windowTitle(), tr("Não consegui abrir o RetroArch."));
+        QMessageBox::warning(this, windowTitle(), T("Não consegui abrir o RetroArch."));
         return;
     }
-    m_barra->setText(tr("Abrindo %1…").arg(nomeJogo(jogo)));
+    m_barra->setText(T("Abrindo %1…").arg(nomeJogo(jogo)));
     if (slotParaCarregar < -1) {
         QTimer::singleShot(3000, this, [this] {
             atualizarStatus();
@@ -617,14 +618,14 @@ QWidget *Janela::criarPaginaSaves() {
     lay->addWidget(m_slots, 1);
 
     auto *linha = new QHBoxLayout;
-    m_salvar = botao(tr("Salvar neste slot"), QStringLiteral("document-save"));
-    m_carregar = botao(tr("Carregar este slot"), QStringLiteral("document-open"));
-    registrarTecla(m_salvar, tr("Salvar neste slot"), QStringLiteral("input_save_state"));
-    registrarTecla(m_carregar, tr("Carregar este slot"), QStringLiteral("input_load_state"));
-    m_apagar = botao(tr("Apagar"), QStringLiteral("edit-delete"));
-    m_apagar->setToolTip(tr("Apaga o save escolhido (também o automático)."));
-    auto *apagarTodos = botao(tr("Apagar todos os saves…"), QStringLiteral("edit-clear-all"));
-    apagarTodos->setToolTip(tr("Apaga todos os saves deste jogo neste núcleo: os slots e o automático."));
+    m_salvar = botao(T("Salvar neste slot"), QStringLiteral("document-save"));
+    m_carregar = botao(T("Carregar este slot"), QStringLiteral("document-open"));
+    registrarTecla(m_salvar, T("Salvar neste slot"), QStringLiteral("input_save_state"));
+    registrarTecla(m_carregar, T("Carregar este slot"), QStringLiteral("input_load_state"));
+    m_apagar = botao(T("Apagar"), QStringLiteral("edit-delete"));
+    m_apagar->setToolTip(T("Apaga o save escolhido (também o automático)."));
+    auto *apagarTodos = botao(T("Apagar todos os saves…"), QStringLiteral("edit-clear-all"));
+    apagarTodos->setToolTip(T("Apaga todos os saves deste jogo neste núcleo: os slots e o automático."));
     linha->addWidget(m_salvar);
     linha->addWidget(m_carregar);
     linha->addStretch(1);
@@ -647,16 +648,16 @@ QWidget *Janela::criarPaginaSaves() {
         const int s = slotEscolhido();
         if (s < 0 || !m_status.temJogo()) return;
         if (QFileInfo::exists(m_slots->currentItem()->data(Qt::UserRole + 1).toString())
-            && QMessageBox::question(this, windowTitle(), tr("Gravar por cima do slot %1?").arg(s)) != QMessageBox::Yes)
+            && QMessageBox::question(this, windowTitle(), T("Gravar por cima do slot %1?").arg(s)) != QMessageBox::Yes)
             return;
         QApplication::setOverrideCursor(Qt::WaitCursor);
         const bool ok = Ra::salvarNoSlot(m_slots->currentItem()->data(Qt::UserRole + 1).toString());
         QApplication::restoreOverrideCursor();
         const QFileInfo salvo(m_slots->currentItem()->data(Qt::UserRole + 1).toString());
         const bool gravou = salvo.exists() && salvo.lastModified().secsTo(QDateTime::currentDateTime()) < 30;
-        m_barra->setText(ok ? tr("Salvo no slot %1; agora é o slot atual do RetroArch.").arg(s)
-                         : gravou ? tr("Salvo no slot %1, mas não consegui conferir o slot atual do RetroArch.").arg(s)
-                                  : tr("O RetroArch não respondeu; o save não foi feito."));
+        m_barra->setText(ok ? T("Salvo no slot %1; agora é o slot atual do RetroArch.").arg(s)
+                         : gravou ? T("Salvo no slot %1, mas não consegui conferir o slot atual do RetroArch.").arg(s)
+                                  : T("O RetroArch não respondeu; o save não foi feito."));
         QTimer::singleShot(900, this, &Janela::atualizarSlots);
     });
     connect(m_carregar, &QPushButton::clicked, this, [=] {
@@ -666,8 +667,8 @@ QWidget *Janela::criarPaginaSaves() {
             QApplication::setOverrideCursor(Qt::WaitCursor);
             const bool ok = Ra::carregarSlot(m_slots->currentItem()->data(Qt::UserRole + 1).toString());
             QApplication::restoreOverrideCursor();
-            m_barra->setText(ok ? tr("Slot %1 carregado; agora é o slot atual do RetroArch.").arg(s)
-                                : tr("Slot %1 carregado, mas não consegui conferir o slot atual do RetroArch.").arg(s));
+            m_barra->setText(ok ? T("Slot %1 carregado; agora é o slot atual do RetroArch.").arg(s)
+                                : T("Slot %1 carregado, mas não consegui conferir o slot atual do RetroArch.").arg(s));
             QTimer::singleShot(600, this, &Janela::atualizarSlots);
             return;
         }
@@ -679,15 +680,15 @@ QWidget *Janela::criarPaginaSaves() {
     // Com o jogo aberto, o RetroArch grava o save automático de novo quando o jogo fecha.
     const auto avisoAutomatico = [this] {
         return m_status.temJogo() && Ra::valor(QStringLiteral("savestate_auto_save")) == QLatin1String("true")
-            ? tr("\n\nO jogo está aberto: ao fechar, o RetroArch grava um save automático novo. "
+            ? T("\n\nO jogo está aberto: ao fechar, o RetroArch grava um save automático novo. "
                  "Para começar do zero, feche o jogo e apague depois.")
             : QString();
     };
     connect(m_apagar, &QPushButton::clicked, this, [=] {
         const int s = slotEscolhido();
         if (s < -1) return;
-        const QString pergunta = s < 0 ? tr("Apagar o save automático? O jogo vai abrir do começo.") + avisoAutomatico()
-                                       : tr("Apagar o save do slot %1?").arg(s);
+        const QString pergunta = s < 0 ? T("Apagar o save automático? O jogo vai abrir do começo.") + avisoAutomatico()
+                                       : T("Apagar o save do slot %1?").arg(s);
         if (QMessageBox::question(this, windowTitle(), pergunta) != QMessageBox::Yes) return;
         const QString arq = m_slots->currentItem()->data(Qt::UserRole + 1).toString();
         QFile::remove(arq);
@@ -701,11 +702,11 @@ QWidget *Janela::criarPaginaSaves() {
             if (QFileInfo::exists(arq)) arquivos << arq;
         }
         if (arquivos.isEmpty()) {
-            QMessageBox::information(this, windowTitle(), tr("Este jogo não tem saves."));
+            QMessageBox::information(this, windowTitle(), T("Este jogo não tem saves."));
             return;
         }
         if (QMessageBox::question(this, windowTitle(),
-                                  tr("Apagar todos os %n save(s) deste jogo (slots e automático)? Não dá para desfazer.", "",
+                                  T("Apagar todos os %n save(s) deste jogo (slots e automático)? Não dá para desfazer.", "",
                                      int(arquivos.size()))
                                       + avisoAutomatico())
             != QMessageBox::Yes)
@@ -725,7 +726,7 @@ void Janela::atualizarSlots() {
     QString jogo;
     Core core;
     if (!jogoAtual(jogo, core)) {
-        m_savesJogo->setText(tr("Nenhum jogo aberto nem no histórico."));
+        m_savesJogo->setText(T("Nenhum jogo aberto nem no histórico."));
         m_salvar->setEnabled(false);
         m_carregar->setEnabled(false);
         m_apagar->setEnabled(false);
@@ -734,8 +735,8 @@ void Janela::atualizarSlots() {
     const QString pasta = Ra::pastaSaves(core, jogo);
     const QString nome = nomeJogo(jogo);
     m_savesJogo->setText(m_status.temJogo()
-        ? tr("<b>%1</b> (%2)").arg(nome.toHtmlEscaped(), core.exibicao.toHtmlEscaped())
-        : tr("<b>%1</b> (%2) — o jogo não está aberto: “Carregar” abre o jogo e carrega o slot.")
+        ? T("<b>%1</b> (%2)").arg(nome.toHtmlEscaped(), core.exibicao.toHtmlEscaped())
+        : T("<b>%1</b> (%2) — o jogo não está aberto: “Carregar” abre o jogo e carrega o slot.")
               .arg(nome.toHtmlEscaped(), core.exibicao.toHtmlEscaped()));
 
     // Slots 0–9 sempre; acima disso, só os que existem.
@@ -754,9 +755,9 @@ void Janela::atualizarSlots() {
         const QString arq = Ra::arquivoSlot(pasta, nome, s);
         const QFileInfo fi(arq);
         if (s < 0 && !fi.exists()) continue;
-        const QString titulo = s < 0 ? tr("Automático") : tr("Slot %1").arg(s);
-        const QString quando = fi.exists() ? QLocale().toString(fi.lastModified(), QLocale::ShortFormat) : tr("vazio");
-        auto *it = new QListWidgetItem(QIcon(miniatura(arq + QStringLiteral(".png"), tam, tr("vazio"))),
+        const QString titulo = s < 0 ? T("Automático") : T("Slot %1").arg(s);
+        const QString quando = fi.exists() ? QLocale().toString(fi.lastModified(), QLocale::ShortFormat) : T("vazio");
+        auto *it = new QListWidgetItem(QIcon(miniatura(arq + QStringLiteral(".png"), tam, T("vazio"))),
                                        QStringLiteral("%1\n%2").arg(titulo, quando), m_slots);
         it->setData(Qt::UserRole, s);
         it->setData(Qt::UserRole + 1, arq);
@@ -777,16 +778,16 @@ QWidget *Janela::criarPaginaFiltros() {
     m_shaderAtual = new QLabel;
     m_shaderAtual->setWordWrap(true);
     m_buscaShader = new QLineEdit;
-    m_buscaShader->setPlaceholderText(tr("Procurar (ex.: crt, scanline, xbr)…"));
+    m_buscaShader->setPlaceholderText(T("Procurar (ex.: crt, scanline, xbr)…"));
     m_buscaShader->setClearButtonEnabled(true);
     m_shaders = new QTreeWidget;
     m_shaders->setHeaderHidden(true);
-    auto *usarShader = botao(tr("Usar este shader"), QStringLiteral("dialog-ok-apply"));
-    m_favShader = botao(tr("Favoritar"), QStringLiteral("starred-symbolic"));
+    auto *usarShader = botao(T("Usar este shader"), QStringLiteral("dialog-ok-apply"));
+    m_favShader = botao(T("Favoritar"), QStringLiteral("starred-symbolic"));
     ls->addWidget(m_shaderAtual);
     ls->addWidget(m_buscaShader);
     ls->addWidget(m_shaders, 1);
-    auto *nota = new QLabel(tr("O shader muda na hora, se houver jogo aberto, e fica valendo para todos os jogos."));
+    auto *nota = new QLabel(T("O shader muda na hora, se houver jogo aberto, e fica valendo para todos os jogos."));
     nota->setWordWrap(true);
     ls->addWidget(nota);
     auto *linhaS = new QHBoxLayout;
@@ -794,18 +795,18 @@ QWidget *Janela::criarPaginaFiltros() {
     linhaS->addStretch(1);
     linhaS->addWidget(usarShader);
     ls->addLayout(linhaS);
-    abas->addTab(ws, tr("Shaders"));
+    abas->addTab(ws, T("Shaders"));
 
     auto *wf = new QWidget;
     auto *lf = new QVBoxLayout(wf);
     m_filtroAtual = new QLabel;
     m_filtroAtual->setWordWrap(true);
     m_filtros = new QListWidget;
-    auto *usarFiltro = botao(tr("Usar este filtro"), QStringLiteral("dialog-ok-apply"));
-    m_favFiltro = botao(tr("Favoritar"), QStringLiteral("starred-symbolic"));
+    auto *usarFiltro = botao(T("Usar este filtro"), QStringLiteral("dialog-ok-apply"));
+    m_favFiltro = botao(T("Favoritar"), QStringLiteral("starred-symbolic"));
     lf->addWidget(m_filtroAtual);
     lf->addWidget(m_filtros, 1);
-    auto *notaF = new QLabel(tr("Filtros de vídeo (CPU) só mudam quando o jogo é aberto de novo."));
+    auto *notaF = new QLabel(T("Filtros de vídeo (CPU) só mudam quando o jogo é aberto de novo."));
     notaF->setWordWrap(true);
     lf->addWidget(notaF);
     auto *linhaF = new QHBoxLayout;
@@ -813,7 +814,7 @@ QWidget *Janela::criarPaginaFiltros() {
     linhaF->addStretch(1);
     linhaF->addWidget(usarFiltro);
     lf->addLayout(linhaF);
-    abas->addTab(wf, tr("Filtros de vídeo"));
+    abas->addTab(wf, T("Filtros de vídeo"));
 
     connect(m_buscaShader, &QLineEdit::textChanged, this, [this](const QString &t) {
         for (int i = 0; i < m_shaders->topLevelItemCount(); ++i) {
@@ -835,7 +836,7 @@ QWidget *Janela::criarPaginaFiltros() {
         if (!it || (it->childCount() && it->data(0, Qt::UserRole).isNull())) return;
         const QString nome = it->text(0);
         Ra::definirShader(it->data(0, Qt::UserRole).toString());
-        m_barra->setText(tr("Shader: %1").arg(nome));
+        m_barra->setText(T("Shader: %1").arg(nome));
         // Não refaz a lista: a seleção e as pastas abertas ficam como estão para testar o próximo.
         marcarShaderAtual();
     };
@@ -851,7 +852,7 @@ QWidget *Janela::criarPaginaFiltros() {
         marcarFiltroAtual();   // sem refazer a lista: a seleção e a rolagem ficam
         marcarShaderAtual();   // o aviso de filtro ligado, na aba Shaders
         if (m_status.temJogo()
-            && QMessageBox::question(this, windowTitle(), tr("Reabrir o jogo agora para usar o filtro?\n"
+            && QMessageBox::question(this, windowTitle(), T("Reabrir o jogo agora para usar o filtro?\n"
                                                              "O ponto em que você está fica no save automático."))
                    == QMessageBox::Yes)
             reabrirJogo();
@@ -890,12 +891,12 @@ QWidget *Janela::criarPaginaFiltros() {
 
 void Janela::marcarShaderAtual() {
     const QString atual = Ra::shaderAtual();
-    QString texto = tr("Atual: <b>%1</b> (em negrito na lista)")
-                        .arg(atual.isEmpty() ? tr("nenhum") : QFileInfo(atual).completeBaseName());
+    QString texto = T("Atual: <b>%1</b> (em negrito na lista)")
+                        .arg(atual.isEmpty() ? T("nenhum") : QFileInfo(atual).completeBaseName());
     // O filtro de vídeo (CPU) soma com o shader: avisa aqui para não parecer que o shader não saiu.
     const QString filtro = Ra::filtroAtual();
     if (!filtro.isEmpty())
-        texto += tr("<br>Também há um filtro de vídeo ligado: <b>%1</b> (aba “Filtros de vídeo”; muda ao reabrir o jogo).")
+        texto += T("<br>Também há um filtro de vídeo ligado: <b>%1</b> (aba “Filtros de vídeo”; muda ao reabrir o jogo).")
                      .arg(QFileInfo(filtro).completeBaseName().replace(QLatin1Char('_'), QLatin1Char(' ')).toHtmlEscaped());
     m_shaderAtual->setText(texto);
     const QString canonico = atual.isEmpty() ? QString() : QFileInfo(atual).canonicalFilePath();
@@ -925,9 +926,9 @@ void Janela::preencherShaders() {
                                          && m_shaders->currentItem()->parent()->data(0, Qt::UserRole + 2).toBool();
     m_shaders->clear();
 
-    auto *grupoFav = new QTreeWidgetItem(m_shaders, {tr("★ Favoritos")});
+    auto *grupoFav = new QTreeWidgetItem(m_shaders, {T("★ Favoritos")});
     grupoFav->setData(0, Qt::UserRole + 2, true);
-    auto *nenhum = new QTreeWidgetItem(m_shaders, {tr("Nenhum (imagem pura)")});
+    auto *nenhum = new QTreeWidgetItem(m_shaders, {T("Nenhum (imagem pura)")});
     nenhum->setData(0, Qt::UserRole, QString());
     QTreeWidgetItem *escolher = selecionado.isEmpty() ? nenhum : nullptr;
     QMap<QString, QTreeWidgetItem *> favoritos;   // chave -> item no grupo, em ordem alfabética
@@ -966,7 +967,7 @@ void Janela::preencherShaders() {
     }
     for (QTreeWidgetItem *c : std::as_const(favoritos)) grupoFav->addChild(c);
     if (favoritos.isEmpty()) {
-        auto *vazio = new QTreeWidgetItem(grupoFav, {tr("(nenhum — escolha um shader e clique em Favoritar)")});
+        auto *vazio = new QTreeWidgetItem(grupoFav, {T("(nenhum — escolha um shader e clique em Favoritar)")});
         vazio->setFlags(Qt::ItemIsEnabled);
     }
     grupoFav->setExpanded(true);
@@ -990,19 +991,19 @@ void Janela::atualizarBotoesFavorito() {
     const QString chaveS = s ? s->data(0, Qt::UserRole + 1).toString() : QString();
     const QStringList favS = QSettings().value(QStringLiteral("favoritos/shaders")).toStringList();
     m_favShader->setEnabled(!chaveS.isEmpty());
-    m_favShader->setText(favS.contains(chaveS) ? tr("Tirar dos favoritos") : tr("Favoritar"));
+    m_favShader->setText(favS.contains(chaveS) ? T("Tirar dos favoritos") : T("Favoritar"));
 
     auto *f = m_filtros->currentItem();
     const QString chaveF = f ? QFileInfo(f->data(Qt::UserRole).toString()).fileName() : QString();
     const QStringList favF = QSettings().value(QStringLiteral("favoritos/filtros")).toStringList();
     m_favFiltro->setEnabled(!chaveF.isEmpty());
-    m_favFiltro->setText(favF.contains(chaveF) ? tr("Tirar dos favoritos") : tr("Favoritar"));
+    m_favFiltro->setText(favF.contains(chaveF) ? T("Tirar dos favoritos") : T("Favoritar"));
 }
 
 void Janela::marcarFiltroAtual() {
     const QString atual = Ra::filtroAtual();
-    m_filtroAtual->setText(tr("Atual: <b>%1</b> (em negrito na lista)")
-                               .arg(atual.isEmpty() ? tr("nenhum") : QFileInfo(atual).completeBaseName()));
+    m_filtroAtual->setText(T("Atual: <b>%1</b> (em negrito na lista)")
+                               .arg(atual.isEmpty() ? T("nenhum") : QFileInfo(atual).completeBaseName()));
     const QString canonico = atual.isEmpty() ? QString() : QFileInfo(atual).canonicalFilePath();
     for (int i = 0; i < m_filtros->count(); ++i) {
         QListWidgetItem *it = m_filtros->item(i);
@@ -1021,7 +1022,7 @@ void Janela::preencherFiltros() {
                                                          : QStringLiteral("-");
     const QStringList favs = QSettings().value(QStringLiteral("favoritos/filtros")).toStringList();
     m_filtros->clear();
-    auto *nenhum = new QListWidgetItem(tr("Nenhum"), m_filtros);
+    auto *nenhum = new QListWidgetItem(T("Nenhum"), m_filtros);
     nenhum->setData(Qt::UserRole, QString());
     const QDir pasta(Ra::pastaFiltros());
     QStringList arquivos = pasta.entryList({QStringLiteral("*.filt")}, QDir::Files, QDir::Name | QDir::IgnoreCase);
@@ -1049,55 +1050,55 @@ QWidget *Janela::criarPaginaOpcoes() {
     auto *w = new QWidget;
     auto *lay = new QVBoxLayout(w);
 
-    auto *gj = new QGroupBox(tr("Pasta de jogos"));
+    auto *gj = new QGroupBox(T("Pasta de jogos"));
     auto *lj = new QHBoxLayout(gj);
     auto *pastaJogos = new QLineEdit(pastaDeJogos());
-    auto *escolherJogos = new QPushButton(QIcon::fromTheme(QStringLiteral("document-open-folder")), tr("Escolher…"));
-    auto *aplicarJogos = new QPushButton(QIcon::fromTheme(QStringLiteral("dialog-ok-apply")), tr("Aplicar"));
+    auto *escolherJogos = new QPushButton(QIcon::fromTheme(QStringLiteral("document-open-folder")), T("Escolher…"));
+    auto *aplicarJogos = new QPushButton(QIcon::fromTheme(QStringLiteral("dialog-ok-apply")), T("Aplicar"));
     lj->addWidget(pastaJogos, 1);
     lj->addWidget(escolherJogos);
     lj->addWidget(aplicarJogos);
     lay->addWidget(gj);
     connect(escolherJogos, &QPushButton::clicked, this, [=] {
-        const QString d = QFileDialog::getExistingDirectory(this, tr("Pasta de jogos"), pastaJogos->text());
+        const QString d = QFileDialog::getExistingDirectory(this, T("Pasta de jogos"), pastaJogos->text());
         if (!d.isEmpty()) pastaJogos->setText(d);
     });
     connect(aplicarJogos, &QPushButton::clicked, this, [=] {
         const QString d = QDir::cleanPath(pastaJogos->text().trimmed());
         if (d.isEmpty() || !QDir(d).exists()) {
-            QMessageBox::warning(this, windowTitle(), tr("A pasta “%1” não existe.").arg(d));
+            QMessageBox::warning(this, windowTitle(), T("A pasta “%1” não existe.").arg(d));
             return;
         }
         // É a mesma configuração do RetroArch (Configurações → Diretórios → Navegador de arquivos).
         Ra::definir({{QStringLiteral("rgui_browser_directory"), d}});
         pastaJogos->setText(d);
         mostrarPastaDeJogos();
-        m_barra->setText(tr("Pasta de jogos: %1").arg(d));
+        m_barra->setText(T("Pasta de jogos: %1").arg(d));
     });
 
-    auto *gr = new QGroupBox(tr("RetroArch"));
+    auto *gr = new QGroupBox(T("RetroArch"));
     auto *fr = new QFormLayout(gr);
     auto *versao = new QComboBox;
-    versao->addItem(tr("Flatpak (org.libretro.RetroArch)%1").arg(Ra::flatpakInstalado() ? QString() : tr(" — não instalado")),
+    versao->addItem(T("Flatpak (org.libretro.RetroArch)%1").arg(Ra::flatpakInstalado() ? QString() : T(" — não instalado")),
                     QStringLiteral("flatpak"));
-    versao->addItem(tr("Do sistema, ex.: o do Debian (comando retroarch)%1").arg(Ra::sistemaInstalado() ? QString() : tr(" — não instalado")),
+    versao->addItem(T("Do sistema, ex.: o do Debian (comando retroarch)%1").arg(Ra::sistemaInstalado() ? QString() : T(" — não instalado")),
                     QStringLiteral("sistema"));
     versao->setCurrentIndex(Ra::usaFlatpak() ? 0 : 1);
     auto *pasta = new QLineEdit(QSettings().value(QStringLiteral("pastaConfig")).toString());
     pasta->setPlaceholderText(Ra::pastaConfigPadrao(Ra::usaFlatpak()));
     pasta->setClearButtonEnabled(true);
-    auto *escolher = new QPushButton(QIcon::fromTheme(QStringLiteral("document-open-folder")), tr("Escolher…"));
+    auto *escolher = new QPushButton(QIcon::fromTheme(QStringLiteral("document-open-folder")), T("Escolher…"));
     auto *linhaPasta = new QHBoxLayout;
     linhaPasta->addWidget(pasta, 1);
     linhaPasta->addWidget(escolher);
-    auto *aplicar = new QPushButton(QIcon::fromTheme(QStringLiteral("dialog-ok-apply")), tr("Aplicar e reabrir o menu"));
-    auto *notaRa = new QLabel(tr("A pasta de configurações é a que tem o retroarch.cfg; em branco = a padrão da versão. "
+    auto *aplicar = new QPushButton(QIcon::fromTheme(QStringLiteral("dialog-ok-apply")), T("Aplicar e reabrir o menu"));
+    auto *notaRa = new QLabel(T("A pasta de configurações é a que tem o retroarch.cfg; em branco = a padrão da versão. "
                                  "O menu abre o RetroArch com essa configuração (--config). "
                                  "O do Debian só tem os cores empacotados pelo Debian (Genesis Plus GX sim; "
                                  "PicoDrive, BlastEm, Flycast, Yabause não) e não baixa cores."));
     notaRa->setWordWrap(true);
-    fr->addRow(tr("Versão:"), versao);
-    fr->addRow(tr("Configurações:"), linhaPasta);
+    fr->addRow(T("Versão:"), versao);
+    fr->addRow(T("Configurações:"), linhaPasta);
     fr->addRow(notaRa);
     fr->addRow(QString(), aplicar);
     lay->addWidget(gr);
@@ -1106,13 +1107,13 @@ QWidget *Janela::criarPaginaOpcoes() {
     });
     connect(escolher, &QPushButton::clicked, this, [=] {
         const QString inicio = pasta->text().isEmpty() ? pasta->placeholderText() : pasta->text();
-        const QString d = QFileDialog::getExistingDirectory(this, tr("Pasta de configurações do RetroArch"), inicio);
+        const QString d = QFileDialog::getExistingDirectory(this, T("Pasta de configurações do RetroArch"), inicio);
         if (!d.isEmpty()) pasta->setText(d);
     });
     connect(aplicar, &QPushButton::clicked, this, [=] {
         const QString d = QDir::cleanPath(pasta->text().trimmed());
         if (!pasta->text().trimmed().isEmpty() && !QFileInfo::exists(d + QStringLiteral("/retroarch.cfg"))
-            && QMessageBox::question(this, windowTitle(), tr("Não há retroarch.cfg em %1. Usar assim mesmo?\n"
+            && QMessageBox::question(this, windowTitle(), T("Não há retroarch.cfg em %1. Usar assim mesmo?\n"
                                                              "O RetroArch cria um ao sair.").arg(d)) != QMessageBox::Yes)
             return;
         QSettings conf;
@@ -1123,12 +1124,12 @@ QWidget *Janela::criarPaginaOpcoes() {
         QApplication::quit();
     });
 
-    auto *ga = new QGroupBox(tr("Atalho global para abrir/fechar este menu"));
+    auto *ga = new QGroupBox(T("Atalho global para abrir/fechar este menu"));
     auto *la = new QHBoxLayout(ga);
     m_atalho = new QKeySequenceEdit(Atalho::atual());
     m_atalho->setMaximumSequenceLength(1);
-    auto *definirAt = new QPushButton(tr("Definir"));
-    auto *removerAt = new QPushButton(tr("Remover"));
+    auto *definirAt = new QPushButton(T("Definir"));
+    auto *removerAt = new QPushButton(T("Remover"));
     la->addWidget(m_atalho, 1);
     la->addWidget(definirAt);
     la->addWidget(removerAt);
@@ -1141,26 +1142,26 @@ QWidget *Janela::criarPaginaOpcoes() {
     connect(definirAt, &QPushButton::clicked, this, [=] { definirAtalho(m_atalho->keySequence()); });
     connect(removerAt, &QPushButton::clicked, this, [=] { definirAtalho({}); });
 
-    auto *gm = new QGroupBox(tr("Ajustes guardados pelo menu"));
+    auto *gm = new QGroupBox(T("Ajustes guardados pelo menu"));
     auto *lm = new QVBoxLayout(gm);
-    auto *txt = new QLabel(tr("Controles e filtros escolhidos aqui ficam em <code>%1</code>, que vale sempre que o jogo "
+    auto *txt = new QLabel(T("Controles e filtros escolhidos aqui ficam em <code>%1</code>, que vale sempre que o jogo "
                               "é aberto pelo menu (e passam para o retroarch.cfg quando o RetroArch está fechado). "
                               "Se você preferir o que configurar dentro do próprio RetroArch, esqueça-os.")
                                .arg(Ra::arquivoExtra().toHtmlEscaped()));
     txt->setWordWrap(true);
-    auto *esquecer = new QPushButton(tr("Esquecer os ajustes do menu"));
+    auto *esquecer = new QPushButton(T("Esquecer os ajustes do menu"));
     lm->addWidget(txt);
     lm->addWidget(esquecer, 0, Qt::AlignLeft);
     lay->addWidget(gm);
     connect(esquecer, &QPushButton::clicked, this, [this] {
-        if (QMessageBox::question(this, windowTitle(), tr("Esquecer controles e filtros guardados pelo menu?")) != QMessageBox::Yes)
+        if (QMessageBox::question(this, windowTitle(), T("Esquecer controles e filtros guardados pelo menu?")) != QMessageBox::Yes)
             return;
         Ra::esquecerAjustes();
         m_controles->recarregar();
         preencherFiltros();
     });
 
-    auto *sobre = new QLabel(tr("Menu do RetroArch %1 — usa os comandos de rede do RetroArch "
+    auto *sobre = new QLabel(T("Menu do RetroArch %1 — usa os comandos de rede do RetroArch "
                                 "(UDP 127.0.0.1:55355).<br>Configuração: <code>%2</code>")
                                  .arg(QStringLiteral(APP_VERSION), Ra::arquivoCfg().toHtmlEscaped()));
     sobre->setWordWrap(true);

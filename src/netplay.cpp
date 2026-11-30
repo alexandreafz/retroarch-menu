@@ -1,3 +1,4 @@
+#include "traducao.h"
 #include "netplay.h"
 #include "retroarch.h"
 
@@ -42,11 +43,11 @@
 namespace {
 
 const QList<QPair<QString, QString>> SERVIDORES = {
-    {QStringLiteral("saopaulo"), QStringLiteral("São Paulo (Brasil)")},
-    {QStringLiteral("nyc"), QStringLiteral("Nova York (EUA)")},
-    {QStringLiteral("madrid"), QStringLiteral("Madri (Espanha)")},
-    {QStringLiteral("singapore"), QStringLiteral("Cingapura")},
-    {QStringLiteral("custom"), QStringLiteral("Outro (endereço ao lado)")},
+    {QStringLiteral("saopaulo"), T("São Paulo (Brasil)")},
+    {QStringLiteral("nyc"), T("Nova York (EUA)")},
+    {QStringLiteral("madrid"), T("Madri (Espanha)")},
+    {QStringLiteral("singapore"), T("Cingapura")},
+    {QStringLiteral("custom"), T("Outro (endereço ao lado)")},
 };
 
 constexpr quint16 PORTA_DESCOBERTA = 55435;
@@ -106,15 +107,15 @@ EscolhaJogo::EscolhaJogo(QWidget *pai) : QWidget(pai) {
     m_jogos = new QComboBox;
     m_jogos->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
     m_jogos->setMinimumContentsLength(30);
-    auto *outro = new QPushButton(QIcon::fromTheme(QStringLiteral("document-open")), tr("Outro jogo…"));
+    auto *outro = new QPushButton(QIcon::fromTheme(QStringLiteral("document-open")), T("Outro jogo…"));
     linha->addWidget(m_jogos, 1);
     linha->addWidget(outro);
     m_cores = new QComboBox;
-    lay->addRow(tr("Jogo:"), linha);
-    lay->addRow(tr("Núcleo:"), m_cores);
+    lay->addRow(T("Jogo:"), linha);
+    lay->addRow(T("Núcleo:"), m_cores);
     connect(m_jogos, &QComboBox::currentIndexChanged, this, [this] { preencherCores(m_jogos->currentData(Qt::UserRole + 1).toString()); });
     connect(outro, &QPushButton::clicked, this, [this] {
-        const QString arq = QFileDialog::getOpenFileName(this, tr("Escolher o jogo"), pastaDeJogos());
+        const QString arq = QFileDialog::getOpenFileName(this, T("Escolher o jogo"), pastaDeJogos());
         if (!arq.isEmpty()) escolher(arq);
     });
     recarregar();
@@ -189,9 +190,9 @@ PaginaNetplay::PaginaNetplay(QWidget *pai) : QWidget(pai) {
     lay->setContentsMargins(0, 0, 0, 0);
     lay->addWidget(criarAjustes());
     auto *abas = new QTabWidget;
-    abas->addTab(criarSalas(), QIcon::fromTheme(QStringLiteral("network-workgroup")), tr("Salas públicas (internet)"));
-    abas->addTab(criarHospedar(), QIcon::fromTheme(QStringLiteral("network-server")), tr("Hospedar (internet)"));
-    abas->addTab(criarRedeLocal(), QIcon::fromTheme(QStringLiteral("network-wired")), tr("Rede local (LAN)"));
+    abas->addTab(criarSalas(), QIcon::fromTheme(QStringLiteral("network-workgroup")), T("Salas públicas (internet)"));
+    abas->addTab(criarHospedar(), QIcon::fromTheme(QStringLiteral("network-server")), T("Hospedar (internet)"));
+    abas->addTab(criarRedeLocal(), QIcon::fromTheme(QStringLiteral("network-wired")), T("Rede local (LAN)"));
     lay->addWidget(abas, 1);
     externo->addWidget(m_conteudo, 1);
     lerAjustes();
@@ -199,8 +200,8 @@ PaginaNetplay::PaginaNetplay(QWidget *pai) : QWidget(pai) {
     connect(m_ligar, &QPushButton::toggled, this, [this](bool ativo) {
         ligar(ativo);
         if (!ativo && emPartida())
-            QMessageBox::information(this, tr("Netplay"),
-                                     tr("O RetroArch aberto agora está numa partida de netplay: ela continua até você fechar o jogo."));
+            QMessageBox::information(this, T("Netplay"),
+                                     T("O RetroArch aberto agora está numa partida de netplay: ela continua até você fechar o jogo."));
     });
     // Sempre começa desligado: ligar vale só enquanto o menu está aberto.
     QSettings().remove(QStringLiteral("netplay/ativo"));
@@ -209,9 +210,9 @@ PaginaNetplay::PaginaNetplay(QWidget *pai) : QWidget(pai) {
 
 void PaginaNetplay::ligar(bool ativo) {
     m_ligar->setIcon(QIcon::fromTheme(ativo ? QStringLiteral("network-connect") : QStringLiteral("network-disconnect")));
-    m_ligar->setText(ativo ? tr("Netplay ligado (clique para desligar)") : tr("Netplay desligado (clique para ligar)"));
-    m_avisoLigar->setText(ativo ? tr("O menu pode buscar salas, hospedar e entrar em partidas.")
-                                : tr("Desligado, o menu não busca salas, não hospeda, não entra em partidas e não procura "
+    m_ligar->setText(ativo ? T("Netplay ligado (clique para desligar)") : T("Netplay desligado (clique para ligar)"));
+    m_avisoLigar->setText(ativo ? T("O menu pode buscar salas, hospedar e entrar em partidas.")
+                                : T("Desligado, o menu não busca salas, não hospeda, não entra em partidas e não procura "
                                      "na rede. O RetroArch só abre a porta do netplay quando hospeda."));
     m_conteudo->setEnabled(ativo);
     if (!ativo && m_udp) {
@@ -222,38 +223,38 @@ void PaginaNetplay::ligar(bool ativo) {
 }
 
 QWidget *PaginaNetplay::criarAjustes() {
-    auto *caixa = new QGroupBox(tr("Ajustes do netplay (valem para hospedar e para entrar)"));
+    auto *caixa = new QGroupBox(T("Ajustes do netplay (valem para hospedar e para entrar)"));
     auto *grade = new QGridLayout(caixa);
     m_apelido = new QLineEdit;
-    m_apelido->setPlaceholderText(tr("como os outros veem você"));
+    m_apelido->setPlaceholderText(T("como os outros veem você"));
     m_porta = new QSpinBox;
     m_porta->setRange(1, 65535);
     m_senha = new QLineEdit;
     m_senha->setEchoMode(QLineEdit::Password);
-    m_senha->setPlaceholderText(tr("vazia = sem senha"));
+    m_senha->setPlaceholderText(T("vazia = sem senha"));
     m_senhaAssistir = new QLineEdit;
     m_senhaAssistir->setEchoMode(QLineEdit::Password);
-    m_senhaAssistir->setPlaceholderText(tr("vazia = sem senha"));
+    m_senhaAssistir->setPlaceholderText(T("vazia = sem senha"));
     m_maximo = new QSpinBox;
     m_maximo->setRange(1, 31);
-    m_anunciar = new QCheckBox(tr("Anunciar minha sala na lista pública"));
-    m_relay = new QCheckBox(tr("Usar servidor de retransmissão (relay)"));
-    m_relay->setToolTip(tr("Os outros entram pelo servidor do libretro: não precisa abrir porta no roteador.\n"
+    m_anunciar = new QCheckBox(T("Anunciar minha sala na lista pública"));
+    m_relay = new QCheckBox(T("Usar servidor de retransmissão (relay)"));
+    m_relay->setToolTip(T("Os outros entram pelo servidor do libretro: não precisa abrir porta no roteador.\n"
                            "Escolha o servidor mais perto de quem vai jogar."));
     m_servidor = new QComboBox;
     for (const auto &s : SERVIDORES) m_servidor->addItem(s.second, s.first);
     m_relayProprio = new QLineEdit;
-    m_relayProprio->setPlaceholderText(tr("endereço do servidor"));
-    m_upnp = new QCheckBox(tr("Abrir a porta no roteador sozinho (UPnP)"));
-    grade->addWidget(new QLabel(tr("Apelido:")), 0, 0);
+    m_relayProprio->setPlaceholderText(T("endereço do servidor"));
+    m_upnp = new QCheckBox(T("Abrir a porta no roteador sozinho (UPnP)"));
+    grade->addWidget(new QLabel(T("Apelido:")), 0, 0);
     grade->addWidget(m_apelido, 0, 1);
-    grade->addWidget(new QLabel(tr("Porta:")), 0, 2);
+    grade->addWidget(new QLabel(T("Porta:")), 0, 2);
     grade->addWidget(m_porta, 0, 3);
-    grade->addWidget(new QLabel(tr("Jogadores no máximo:")), 0, 4);
+    grade->addWidget(new QLabel(T("Jogadores no máximo:")), 0, 4);
     grade->addWidget(m_maximo, 0, 5);
-    grade->addWidget(new QLabel(tr("Senha para jogar:")), 1, 0);
+    grade->addWidget(new QLabel(T("Senha para jogar:")), 1, 0);
     grade->addWidget(m_senha, 1, 1);
-    grade->addWidget(new QLabel(tr("Senha para assistir:")), 1, 2);
+    grade->addWidget(new QLabel(T("Senha para assistir:")), 1, 2);
     grade->addWidget(m_senhaAssistir, 1, 3, 1, 3);
     grade->addWidget(m_relay, 2, 0, 1, 2);
     grade->addWidget(m_servidor, 2, 2, 1, 2);
@@ -321,12 +322,12 @@ void PaginaNetplay::mostrar() {
                 ips << e.ip().toString();
     }
     m_enderecos->setText(ips.isEmpty()
-        ? tr("Não achei um endereço de rede local neste computador.")
-        : tr("Na rede local, os outros entram pelo endereço <b>%1</b>, porta <b>%2</b> "
+        ? T("Não achei um endereço de rede local neste computador.")
+        : T("Na rede local, os outros entram pelo endereço <b>%1</b>, porta <b>%2</b> "
              "(ou acham a partida sozinhos na aba “Rede local”).").arg(ips.join(QStringLiteral(", "))).arg(m_porta->value()));
     m_enderecosLan->setText(ips.isEmpty()
-        ? tr("Não achei um endereço de rede local neste computador.")
-        : tr("Os outros acham a partida em “Procurar partidas na rede” ou entram pelo endereço <b>%1</b>, porta <b>%2</b>. "
+        ? T("Não achei um endereço de rede local neste computador.")
+        : T("Os outros acham a partida em “Procurar partidas na rede” ou entram pelo endereço <b>%1</b>, porta <b>%2</b>. "
              "Se o firewall deste PC barrar, libere a porta: <tt>sudo ufw allow %2</tt>.")
               .arg(ips.join(QStringLiteral(", "))).arg(m_porta->value()));
     if (m_salas.isEmpty()) atualizarSalas();
@@ -338,21 +339,21 @@ QWidget *PaginaNetplay::criarSalas() {
     auto *w = new QWidget;
     auto *lay = new QVBoxLayout(w);
     auto *topo = new QHBoxLayout;
-    auto *atualizar = botao(tr("Atualizar a lista (F5)"), QStringLiteral("view-refresh"));
+    auto *atualizar = botao(T("Atualizar a lista (F5)"), QStringLiteral("view-refresh"));
     m_filtro = new QLineEdit;
-    m_filtro->setPlaceholderText(tr("Procurar jogo, jogador ou núcleo…"));
+    m_filtro->setPlaceholderText(T("Procurar jogo, jogador ou núcleo…"));
     m_filtro->setClearButtonEnabled(true);
-    m_soConectaveis = new QCheckBox(tr("Só salas em que dá para entrar"));
+    m_soConectaveis = new QCheckBox(T("Só salas em que dá para entrar"));
     m_soConectaveis->setChecked(true);
-    m_soTenho = new QCheckBox(tr("Só jogos que eu tenho"));
+    m_soTenho = new QCheckBox(T("Só jogos que eu tenho"));
     topo->addWidget(atualizar);
     topo->addWidget(m_filtro, 1);
     topo->addWidget(m_soConectaveis);
     topo->addWidget(m_soTenho);
     lay->addLayout(topo);
     m_tabela = new QTableWidget(0, 7);
-    m_tabela->setHorizontalHeaderLabels({tr("Jogo"), tr("Jogador"), tr("País"), tr("Núcleo"), tr("RetroArch"),
-                                         tr("Senha"), tr("Conexão")});
+    m_tabela->setHorizontalHeaderLabels({T("Jogo"), T("Jogador"), T("País"), T("Núcleo"), T("RetroArch"),
+                                         T("Senha"), T("Conexão")});
     m_tabela->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
     m_tabela->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
     m_tabela->verticalHeader()->hide();
@@ -365,11 +366,11 @@ QWidget *PaginaNetplay::criarSalas() {
     auto *baixo = new QHBoxLayout;
     m_estadoSalas = new QLabel;
     m_estadoSalas->setWordWrap(true);
-    auto *entrar = botao(tr("Entrar na sala (Enter)"), QStringLiteral("go-next"));
+    auto *entrar = botao(T("Entrar na sala (Enter)"), QStringLiteral("go-next"));
     baixo->addWidget(m_estadoSalas, 1);
     baixo->addWidget(entrar);
     lay->addLayout(baixo);
-    auto *nota = new QLabel(tr("Para entrar é preciso ter o mesmo jogo (a mesma ROM) e o mesmo núcleo de quem hospeda; "
+    auto *nota = new QLabel(T("Para entrar é preciso ter o mesmo jogo (a mesma ROM) e o mesmo núcleo de quem hospeda; "
                                "o menu procura o jogo nos recentes e na pasta de jogos. Versões diferentes do RetroArch "
                                "ou do núcleo podem não sincronizar."));
     nota->setWordWrap(true);
@@ -419,12 +420,12 @@ const QUrl LOBBY(QStringLiteral("http://lobby.libretro.com/list"));
 
 void PaginaNetplay::atualizarSalas() {
     if (!m_ligar->isChecked()) return;
-    m_estadoSalas->setText(tr("Buscando as salas em lobby.libretro.com…"));
+    m_estadoSalas->setText(T("Buscando as salas em lobby.libretro.com…"));
     QNetworkReply *r = m_rede->get(QNetworkRequest(LOBBY));
     connect(r, &QNetworkReply::finished, this, [this, r] {
         r->deleteLater();
         if (r->error() != QNetworkReply::NoError) {
-            m_estadoSalas->setText(tr("Não consegui buscar as salas: %1").arg(r->errorString()));
+            m_estadoSalas->setText(T("Não consegui buscar as salas: %1").arg(r->errorString()));
             return;
         }
         m_salas = lerSalas<Sala>(r->readAll());
@@ -442,7 +443,7 @@ bool PaginaNetplay::buscarSalas(QList<Sala> &salas, QString *erro) {
     QApplication::restoreOverrideCursor();
     r->deleteLater();
     if (!r->isFinished() || r->error() != QNetworkReply::NoError) {
-        if (erro) *erro = r->isFinished() ? r->errorString() : tr("o servidor não respondeu");
+        if (erro) *erro = r->isFinished() ? r->errorString() : T("o servidor não respondeu");
         r->abort();
         return false;
     }
@@ -468,20 +469,20 @@ void PaginaNetplay::mostrarSalas() {
         m_tabela->insertRow(l);
         auto *jogo = new QTableWidgetItem(s.jogo);
         jogo->setData(Qt::UserRole, i);
-        jogo->setToolTip(tr("CRC %1").arg(s.crc));
+        jogo->setToolTip(T("CRC %1").arg(s.crc));
         m_tabela->setItem(l, 0, jogo);
         m_tabela->setItem(l, 1, new QTableWidgetItem(s.jogador));
         m_tabela->setItem(l, 2, new QTableWidgetItem(s.pais));
-        auto *nucleo = new QTableWidgetItem(acharCore(s.nucleo).isEmpty() ? tr("%1 (não instalado)").arg(s.nucleo) : s.nucleo);
+        auto *nucleo = new QTableWidgetItem(acharCore(s.nucleo).isEmpty() ? T("%1 (não instalado)").arg(s.nucleo) : s.nucleo);
         nucleo->setToolTip(s.versaoNucleo);
         m_tabela->setItem(l, 3, nucleo);
         m_tabela->setItem(l, 4, new QTableWidgetItem(s.versaoRa));
-        m_tabela->setItem(l, 5, new QTableWidgetItem(s.senha ? tr("sim") : QString()));
-        m_tabela->setItem(l, 6, new QTableWidgetItem(relay ? tr("relay") : s.conectavel ? tr("direta") : tr("pode falhar")));
+        m_tabela->setItem(l, 5, new QTableWidgetItem(s.senha ? T("sim") : QString()));
+        m_tabela->setItem(l, 6, new QTableWidgetItem(relay ? T("relay") : s.conectavel ? T("direta") : T("pode falhar")));
         ++mostradas;
     }
     m_tabela->setSortingEnabled(true);
-    m_estadoSalas->setText(tr("%1 de %2 salas.").arg(mostradas).arg(m_salas.size()));
+    m_estadoSalas->setText(T("%1 de %2 salas.").arg(mostradas).arg(m_salas.size()));
 }
 
 QString PaginaNetplay::acharCore(const QString &nomeNucleo) const {
@@ -526,33 +527,33 @@ void PaginaNetplay::entrarNaSala() {
         m_salas = agora;
         mostrarSalas();
         if (!aberta) {
-            QMessageBox::information(this, tr("Netplay"), tr("A sala de %1 (%2) já fechou.").arg(s.jogador, s.jogo));
+            QMessageBox::information(this, T("Netplay"), T("A sala de %1 (%2) já fechou.").arg(s.jogador, s.jogo));
             return;
         }
     }
     const QString core = acharCore(s.nucleo);
     if (core.isEmpty()) {
-        QMessageBox::information(this, tr("Netplay"), tr("O núcleo “%1” não está instalado. Instale-o na página Núcleos.").arg(s.nucleo));
+        QMessageBox::information(this, T("Netplay"), T("O núcleo “%1” não está instalado. Instale-o na página Núcleos.").arg(s.nucleo));
         return;
     }
     QString jogo = acharJogo(s.jogo);
     if (jogo.isEmpty()) {
-        if (QMessageBox::question(this, tr("Netplay"),
-                                  tr("Não achei “%1” nos recentes nem na pasta de jogos.\nEscolher o arquivo do jogo?").arg(s.jogo))
+        if (QMessageBox::question(this, T("Netplay"),
+                                  T("Não achei “%1” nos recentes nem na pasta de jogos.\nEscolher o arquivo do jogo?").arg(s.jogo))
             != QMessageBox::Yes)
             return;
-        jogo = QFileDialog::getOpenFileName(this, tr("Arquivo de “%1”").arg(s.jogo), pastaDeJogos());
+        jogo = QFileDialog::getOpenFileName(this, T("Arquivo de “%1”").arg(s.jogo), pastaDeJogos());
         if (jogo.isEmpty()) return;
     }
     const bool relay = !s.sessao.isEmpty() && !s.ipRelay.isEmpty();
     if (!relay && !s.conectavel
-        && QMessageBox::question(this, tr("Netplay"), tr("Essa sala não aceita conexão direta (a porta de quem hospeda está "
+        && QMessageBox::question(this, T("Netplay"), T("Essa sala não aceita conexão direta (a porta de quem hospeda está "
                                                          "fechada). Tentar mesmo assim?"))
                != QMessageBox::Yes)
         return;
     if (s.senha) {
         bool ok = false;
-        const QString senha = QInputDialog::getText(this, tr("Netplay"), tr("Senha da sala de %1:").arg(s.jogador),
+        const QString senha = QInputDialog::getText(this, T("Netplay"), T("Senha da sala de %1:").arg(s.jogador),
                                                     QLineEdit::Password, {}, &ok);
         if (!ok) return;
         Ra::definir({{QStringLiteral("netplay_password"), senha}});
@@ -572,17 +573,17 @@ void PaginaNetplay::entrarNaSala() {
 QWidget *PaginaNetplay::criarHospedar() {
     auto *w = new QWidget;
     auto *lay = new QVBoxLayout(w);
-    auto *aberto = new QGroupBox(tr("Jogo que já está aberto"));
+    auto *aberto = new QGroupBox(T("Jogo que já está aberto"));
     auto *la = new QHBoxLayout(aberto);
-    auto *hospedarAberto = botao(tr("Hospedar o jogo aberto"), QStringLiteral("network-server"));
-    la->addWidget(new QLabel(tr("Começa a hospedar sem fechar o jogo (de novo, para de hospedar).")), 1);
+    auto *hospedarAberto = botao(T("Hospedar o jogo aberto"), QStringLiteral("network-server"));
+    la->addWidget(new QLabel(T("Começa a hospedar sem fechar o jogo (de novo, para de hospedar).")), 1);
     la->addWidget(hospedarAberto);
     lay->addWidget(aberto);
-    auto *outro = new QGroupBox(tr("Abrir um jogo já hospedando"));
+    auto *outro = new QGroupBox(T("Abrir um jogo já hospedando"));
     auto *lo = new QVBoxLayout(outro);
     m_jogoHospedar = new EscolhaJogo;
     lo->addWidget(m_jogoHospedar);
-    auto *hospedar = botao(tr("Abrir e hospedar"), QStringLiteral("media-playback-start"));
+    auto *hospedar = botao(T("Abrir e hospedar"), QStringLiteral("media-playback-start"));
     auto *lh = new QHBoxLayout;
     lh->addStretch(1);
     lh->addWidget(hospedar);
@@ -591,7 +592,7 @@ QWidget *PaginaNetplay::criarHospedar() {
     m_enderecos = new QLabel;
     m_enderecos->setWordWrap(true);
     lay->addWidget(m_enderecos);
-    auto *nota = new QLabel(tr("<b>Pela internet:</b> marque “Anunciar minha sala na lista pública” para a sala aparecer "
+    auto *nota = new QLabel(T("<b>Pela internet:</b> marque “Anunciar minha sala na lista pública” para a sala aparecer "
                                "em “Salas públicas”. Com o relay ligado ninguém precisa abrir porta; sem ele, a porta "
                                "(%1 por padrão) tem de estar aberta no roteador (o UPnP tenta abrir sozinho).<br>"
                                "<b>Só na rede local:</b> use a aba “Rede local (LAN)”, que hospeda sem anunciar na internet.")
@@ -607,7 +608,7 @@ QWidget *PaginaNetplay::criarHospedar() {
 void PaginaNetplay::hospedar() {
     if (!m_ligar->isChecked()) return;
     if (m_jogoHospedar->jogo().isEmpty() || m_jogoHospedar->core().isEmpty()) {
-        QMessageBox::information(this, tr("Netplay"), tr("Escolha o jogo e o núcleo."));
+        QMessageBox::information(this, T("Netplay"), T("Escolha o jogo e o núcleo."));
         return;
     }
     emit jogar(m_jogoHospedar->jogo(), m_jogoHospedar->core(),
@@ -617,12 +618,12 @@ void PaginaNetplay::hospedar() {
 void PaginaNetplay::hospedarAberto() {
     if (!m_ligar->isChecked()) return;
     if (!Ra::status().temJogo()) {
-        QMessageBox::information(this, tr("Netplay"), tr("Não há jogo aberto no RetroArch. Use “Abrir e hospedar”."));
+        QMessageBox::information(this, T("Netplay"), T("Não há jogo aberto no RetroArch. Use “Abrir e hospedar”."));
         return;
     }
     Ra::comando(QStringLiteral("NETPLAY_HOST_TOGGLE"));
-    QMessageBox::information(this, tr("Netplay"),
-                             tr("Pedi ao RetroArch para começar (ou parar) de hospedar. A mensagem aparece na tela do jogo.\n"
+    QMessageBox::information(this, T("Netplay"),
+                             T("Pedi ao RetroArch para começar (ou parar) de hospedar. A mensagem aparece na tela do jogo.\n"
                                 "Os ajustes acima valem; se mudou algum agora, ele só vale depois de reabrir o jogo."));
 }
 
@@ -631,14 +632,14 @@ void PaginaNetplay::hospedarAberto() {
 void PaginaNetplay::hospedarNaRede() {
     if (!m_ligar->isChecked()) return;
     if (m_jogoLanHospedar->jogo().isEmpty() || m_jogoLanHospedar->core().isEmpty()) {
-        QMessageBox::information(this, tr("Netplay"), tr("Escolha o jogo e o núcleo."));
+        QMessageBox::information(this, T("Netplay"), T("Escolha o jogo e o núcleo."));
         return;
     }
     // Só nesta abertura: o arquivo vai junto no --appendconfig e não muda os ajustes de internet.
     const QString arq = Ra::pastaConfig() + QStringLiteral("/retroarch-menu-lan.cfg");
     QFile f(arq);
     if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-        QMessageBox::warning(this, tr("Netplay"), tr("Não consegui gravar %1.").arg(arq));
+        QMessageBox::warning(this, T("Netplay"), T("Não consegui gravar %1.").arg(arq));
         return;
     }
     f.write("# Gravado pelo Menu do RetroArch para hospedar só na rede local.\n"
@@ -656,27 +657,27 @@ QWidget *PaginaNetplay::criarRedeLocal() {
     auto *w = new QWidget;
     auto *externo = new QVBoxLayout(w);
 
-    auto *caixaHospedar = new QGroupBox(tr("Hospedar para quem está nesta rede"));
+    auto *caixaHospedar = new QGroupBox(T("Hospedar para quem está nesta rede"));
     auto *lh0 = new QVBoxLayout(caixaHospedar);
     m_jogoLanHospedar = new EscolhaJogo;
     lh0->addWidget(m_jogoLanHospedar);
     auto *linhaHospedar = new QHBoxLayout;
     m_enderecosLan = new QLabel;
     m_enderecosLan->setWordWrap(true);
-    auto *hospedarLan = botao(tr("Hospedar na rede local"), QStringLiteral("network-server"));
-    hospedarLan->setToolTip(tr("Abre o jogo hospedando sem anunciar na lista pública, sem relay e sem UPnP: "
+    auto *hospedarLan = botao(T("Hospedar na rede local"), QStringLiteral("network-server"));
+    hospedarLan->setToolTip(T("Abre o jogo hospedando sem anunciar na lista pública, sem relay e sem UPnP: "
                                "só quem está na sua rede encontra a partida."));
     linhaHospedar->addWidget(m_enderecosLan, 1);
     linhaHospedar->addWidget(hospedarLan);
     lh0->addLayout(linhaHospedar);
     externo->addWidget(caixaHospedar);
 
-    auto *caixaEntrar = new QGroupBox(tr("Entrar numa partida desta rede"));
+    auto *caixaEntrar = new QGroupBox(T("Entrar numa partida desta rede"));
     auto *lay = new QVBoxLayout(caixaEntrar);
     externo->addWidget(caixaEntrar, 1);
     connect(hospedarLan, &QPushButton::clicked, this, &PaginaNetplay::hospedarNaRede);
     auto *topo = new QHBoxLayout;
-    auto *procurar = botao(tr("Procurar partidas na rede (F5)"), QStringLiteral("edit-find"));
+    auto *procurar = botao(T("Procurar partidas na rede (F5)"), QStringLiteral("edit-find"));
     m_estadoLan = new QLabel;
     topo->addWidget(procurar);
     topo->addWidget(m_estadoLan, 1);
@@ -686,19 +687,19 @@ QWidget *PaginaNetplay::criarRedeLocal() {
     auto *form = new QFormLayout;
     auto *linha = new QHBoxLayout;
     m_ip = new QLineEdit;
-    m_ip->setPlaceholderText(tr("endereço de quem hospeda, ex.: 192.168.0.10"));
+    m_ip->setPlaceholderText(T("endereço de quem hospeda, ex.: 192.168.0.10"));
     m_portaLan = new QSpinBox;
     m_portaLan->setRange(1, 65535);
     m_portaLan->setValue(55435);
     linha->addWidget(m_ip, 1);
-    linha->addWidget(new QLabel(tr("Porta:")));
+    linha->addWidget(new QLabel(T("Porta:")));
     linha->addWidget(m_portaLan);
-    form->addRow(tr("Entrar em:"), linha);
+    form->addRow(T("Entrar em:"), linha);
     lay->addLayout(form);
     m_jogoLan = new EscolhaJogo;
     lay->addWidget(m_jogoLan);
     auto *lh = new QHBoxLayout;
-    auto *entrar = botao(tr("Entrar na partida (Enter)"), QStringLiteral("go-next"));
+    auto *entrar = botao(T("Entrar na partida (Enter)"), QStringLiteral("go-next"));
     lh->addStretch(1);
     lh->addWidget(entrar);
     lay->addLayout(lh);
@@ -740,16 +741,16 @@ void PaginaNetplay::procurarNaRede() {
             if (!destinos.contains(e.ip())) destinos << e.ip();
         }
     for (const QHostAddress &d : std::as_const(destinos)) m_udp->writeDatagram(pergunta, d, PORTA_DESCOBERTA);
-    m_estadoLan->setText(tr("Procurando…"));
+    m_estadoLan->setText(T("Procurando…"));
     QTimer::singleShot(2000, this, [this, socket = m_udp] {
         if (socket == m_udp) {
             m_udp->deleteLater();
             m_udp = nullptr;
         }
         m_estadoLan->setText(m_partidas.isEmpty()
-            ? tr("Nenhuma partida achada. Quem hospeda tem de estar com o jogo aberto e hospedando; "
+            ? T("Nenhuma partida achada. Quem hospeda tem de estar com o jogo aberto e hospedando; "
                  "se não aparecer, digite o endereço abaixo.")
-            : tr("%n partida(s) achada(s).", nullptr, int(m_partidas.size())));
+            : T("%n partida(s) achada(s).", nullptr, int(m_partidas.size())));
     });
 }
 
@@ -773,10 +774,10 @@ void PaginaNetplay::lerRespostas() {
         for (const Partida &q : std::as_const(m_partidas)) repetida = repetida || (q.ip == p.ip && q.porta == p.porta);
         if (repetida) continue;
         m_partidas << p;
-        m_achadas->addItem(tr("%1 — %2 (%3)   %4:%5%6")
-                               .arg(p.jogo, p.jogador.isEmpty() ? tr("sem apelido") : p.jogador, p.nucleo, p.ip)
+        m_achadas->addItem(T("%1 — %2 (%3)   %4:%5%6")
+                               .arg(p.jogo, p.jogador.isEmpty() ? T("sem apelido") : p.jogador, p.nucleo, p.ip)
                                .arg(p.porta)
-                               .arg(p.senha ? tr("   com senha") : QString()));
+                               .arg(p.senha ? T("   com senha") : QString()));
         if (m_achadas->count() == 1) m_achadas->setCurrentRow(0);
     }
 }
@@ -785,17 +786,17 @@ void PaginaNetplay::entrarNaRede() {
     if (!m_ligar->isChecked()) return;
     const QString ip = m_ip->text().trimmed();
     if (ip.isEmpty()) {
-        QMessageBox::information(this, tr("Netplay"), tr("Escolha uma partida achada ou digite o endereço de quem hospeda."));
+        QMessageBox::information(this, T("Netplay"), T("Escolha uma partida achada ou digite o endereço de quem hospeda."));
         return;
     }
     if (m_jogoLan->jogo().isEmpty() || m_jogoLan->core().isEmpty()) {
-        QMessageBox::information(this, tr("Netplay"), tr("Escolha o mesmo jogo e o mesmo núcleo de quem hospeda."));
+        QMessageBox::information(this, T("Netplay"), T("Escolha o mesmo jogo e o mesmo núcleo de quem hospeda."));
         return;
     }
     const int i = m_achadas->currentRow();
     if (i >= 0 && i < m_partidas.size() && m_partidas[i].ip == ip && m_partidas[i].senha) {
         bool ok = false;
-        const QString senha = QInputDialog::getText(this, tr("Netplay"), tr("Senha da partida:"), QLineEdit::Password, {}, &ok);
+        const QString senha = QInputDialog::getText(this, T("Netplay"), T("Senha da partida:"), QLineEdit::Password, {}, &ok);
         if (!ok) return;
         Ra::definir({{QStringLiteral("netplay_password"), senha}});
         m_senha->setText(senha);

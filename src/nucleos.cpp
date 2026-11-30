@@ -1,3 +1,4 @@
+#include "traducao.h"
 #include "nucleos.h"
 #include "retroarch.h"
 
@@ -28,17 +29,17 @@ PaginaNucleos::PaginaNucleos(QWidget *pai) : QWidget(pai), m_rede(new QNetworkAc
     auto *lay = new QVBoxLayout(this);
     auto *topo = new QHBoxLayout;
     m_busca = new QLineEdit;
-    m_busca->setPlaceholderText(tr("Procurar (ex.: snes, psx, mega drive, dreamcast)…"));
+    m_busca->setPlaceholderText(T("Procurar (ex.: snes, psx, mega drive, dreamcast)…"));
     m_busca->setClearButtonEnabled(true);
-    m_soInstalados = new QCheckBox(tr("Só os instalados"));
-    m_recarregar = new QPushButton(QIcon::fromTheme(QStringLiteral("view-refresh")), tr("Recarregar lista"));
+    m_soInstalados = new QCheckBox(T("Só os instalados"));
+    m_recarregar = new QPushButton(QIcon::fromTheme(QStringLiteral("view-refresh")), T("Recarregar lista"));
     topo->addWidget(m_busca, 1);
     topo->addWidget(m_soInstalados);
     topo->addWidget(m_recarregar);
     lay->addLayout(topo);
 
     m_lista = new QTreeWidget;
-    m_lista->setHeaderLabels({tr("Núcleo"), tr("Sistema"), tr("Situação"), tr("No servidor")});
+    m_lista->setHeaderLabels({T("Núcleo"), T("Sistema"), T("Situação"), T("No servidor")});
     m_lista->setRootIsDecorated(false);
     m_lista->setAlternatingRowColors(true);
     m_lista->header()->setSectionResizeMode(Nome, QHeaderView::Stretch);
@@ -48,10 +49,10 @@ PaginaNucleos::PaginaNucleos(QWidget *pai) : QWidget(pai), m_rede(new QNetworkAc
     lay->addWidget(m_lista, 1);
 
     auto *baixo = new QHBoxLayout;
-    m_instalar = new QPushButton(QIcon::fromTheme(QStringLiteral("download")), tr("Instalar"));
-    m_remover = new QPushButton(QIcon::fromTheme(QStringLiteral("edit-delete")), tr("Remover"));
+    m_instalar = new QPushButton(QIcon::fromTheme(QStringLiteral("download")), T("Instalar"));
+    m_remover = new QPushButton(QIcon::fromTheme(QStringLiteral("edit-delete")), T("Remover"));
     m_atualizarTodos = new QPushButton(QIcon::fromTheme(QStringLiteral("system-software-update")),
-                                       tr("Atualizar todos os instalados"));
+                                       T("Atualizar todos os instalados"));
     for (QPushButton *b : {m_instalar, m_remover, m_atualizarTodos}) b->setMinimumHeight(36);
     baixo->addWidget(m_instalar);
     baixo->addWidget(m_remover);
@@ -89,14 +90,14 @@ void PaginaNucleos::mostrar() {
 QString PaginaNucleos::pastaNucleos() const { return Ra::paraHost(Ra::valor(QStringLiteral("libretro_directory"))); }
 
 void PaginaNucleos::baixarLista() {
-    m_situacao->setText(tr("Baixando a lista de núcleos do libretro…"));
+    m_situacao->setText(T("Baixando a lista de núcleos do libretro…"));
     m_recarregar->setEnabled(false);
     QNetworkReply *r = m_rede->get(QNetworkRequest(QUrl(SERVIDOR + QStringLiteral(".index-extended"))));
     connect(r, &QNetworkReply::finished, this, [this, r] {
         r->deleteLater();
         m_recarregar->setEnabled(true);
         if (r->error() != QNetworkReply::NoError) {
-            m_situacao->setText(tr("Não consegui baixar a lista de núcleos: %1").arg(r->errorString()));
+            m_situacao->setText(T("Não consegui baixar a lista de núcleos: %1").arg(r->errorString()));
             return;
         }
         // Linhas: "2026-10-24 521e6850 mednafen_supergrafx_libretro.so.zip"
@@ -136,10 +137,10 @@ void PaginaNucleos::preencher() {
         auto *it = new QTreeWidgetItem(m_lista);
         it->setText(Nome, i.valor(QStringLiteral("display_name"), so));
         it->setText(Sistema, i.valor(QStringLiteral("systemname")));
-        it->setText(Situacao, atualizar ? tr("Atualização disponível") : instalado ? tr("Instalado") : QString());
+        it->setText(Situacao, atualizar ? T("Atualização disponível") : instalado ? T("Instalado") : QString());
         it->setText(Servidor, remoto.data.isValid() ? QLocale().toString(remoto.data, QLocale::ShortFormat)
                               : m_remotos.isEmpty()  ? QStringLiteral("…")   // a lista ainda não chegou
-                                                     : tr("não está lá"));
+                                                     : T("não está lá"));
         it->setToolTip(Nome, so);
         it->setData(0, Arquivo, so);
         it->setData(0, Instalado, instalado);
@@ -157,7 +158,7 @@ void PaginaNucleos::preencher() {
     if (escolher) m_lista->setCurrentItem(escolher);
     filtrar();
     if (!m_remotos.isEmpty() && m_fila.isEmpty())
-        m_situacao->setText(tr("%1 núcleos no servidor, %2 instalados, %3 com atualização. Pasta: %4")
+        m_situacao->setText(T("%1 núcleos no servidor, %2 instalados, %3 com atualização. Pasta: %4")
                                 .arg(m_remotos.size()).arg(instalados).arg(atualizacoes).arg(pasta.path()));
     m_atualizarTodos->setProperty("tem", atualizacoes > 0);
     atualizarBotoes();
@@ -179,12 +180,12 @@ void PaginaNucleos::atualizarBotoes() {
     auto *it = m_lista->currentItem();
     const bool instalado = it && it->data(0, Instalado).toBool();
     const bool noServidor = it && it->data(0, NoServidor).toBool();
-    m_instalar->setText(!instalado ? tr("Instalar") : it->data(0, TemAtualizacao).toBool() ? tr("Atualizar") : tr("Reinstalar"));
+    m_instalar->setText(!instalado ? T("Instalar") : it->data(0, TemAtualizacao).toBool() ? T("Atualizar") : T("Reinstalar"));
     m_instalar->setEnabled(podeMexer && noServidor);
     m_remover->setEnabled(podeMexer && instalado);
     m_atualizarTodos->setEnabled(podeMexer && m_atualizarTodos->property("tem").toBool());
     if (!QFileInfo(pastaNucleos()).isWritable())
-        m_situacao->setText(tr("A pasta de núcleos (%1) não pode ser alterada por aqui. No RetroArch do sistema "
+        m_situacao->setText(T("A pasta de núcleos (%1) não pode ser alterada por aqui. No RetroArch do sistema "
                                "(Debian), os núcleos vêm do apt (pacotes libretro-*).").arg(pastaNucleos()));
 }
 
@@ -205,7 +206,7 @@ void PaginaNucleos::proximo() {
     const QString so = m_fila.first();
     QNetworkReply *r = m_rede->get(QNetworkRequest(QUrl(SERVIDOR + m_remotos.value(so).zip)));
     connect(r, &QNetworkReply::downloadProgress, this, [this, so](qint64 feito, qint64 total) {
-        m_situacao->setText(tr("Baixando %1… %2%").arg(so).arg(total > 0 ? feito * 100 / total : 0));
+        m_situacao->setText(T("Baixando %1… %2%").arg(so).arg(total > 0 ? feito * 100 / total : 0));
     });
     connect(r, &QNetworkReply::finished, this, [this, r, so] {
         r->deleteLater();
@@ -220,17 +221,17 @@ void PaginaNucleos::proximo() {
             QFile zip(tmp.filePath(QStringLiteral("nucleo.zip")));
             QProcess unzip;
             if (!tmp.isValid() || !zip.open(QIODevice::WriteOnly) || zip.write(r->readAll()) < 0) {
-                erro = tr("não consegui gravar em %1").arg(pasta);
+                erro = T("não consegui gravar em %1").arg(pasta);
             } else {
                 zip.close();
                 unzip.start(QStringLiteral("unzip"), {QStringLiteral("-oq"), zip.fileName(), QStringLiteral("-d"), tmp.path()});
                 const QString novo = tmp.filePath(so);
                 if (!unzip.waitForFinished(120000) || unzip.exitCode() != 0 || !QFileInfo::exists(novo)) {
-                    erro = tr("o arquivo baixado não abriu (unzip)");
+                    erro = T("o arquivo baixado não abriu (unzip)");
                 } else {
                     const QString destino = pasta + QLatin1Char('/') + so;
                     QFile::remove(destino);
-                    if (!QFile::rename(novo, destino)) erro = tr("não consegui pôr o núcleo em %1").arg(pasta);
+                    if (!QFile::rename(novo, destino)) erro = T("não consegui pôr o núcleo em %1").arg(pasta);
                     // A data do arquivo vem de dentro do zip; marca agora para a comparação com o servidor.
                     QFile f(destino);
                     if (f.open(QIODevice::ReadWrite)) f.setFileTime(QDateTime::currentDateTime(), QFileDevice::FileModificationTime);
@@ -241,7 +242,7 @@ void PaginaNucleos::proximo() {
         if (!erro.isEmpty()) {
             m_fila.clear();
             preencher();
-            QMessageBox::warning(this, tr("Núcleos"), tr("Falhou ao instalar %1: %2").arg(so, erro));
+            QMessageBox::warning(this, T("Núcleos"), T("Falhou ao instalar %1: %2").arg(so, erro));
             return;
         }
         proximo();
@@ -252,12 +253,12 @@ void PaginaNucleos::remover() {
     auto *it = m_lista->currentItem();
     if (!it || !it->data(0, Instalado).toBool()) return;
     const QString so = it->data(0, Arquivo).toString();
-    if (QMessageBox::question(this, tr("Núcleos"),
-                              tr("Remover “%1”?\nSaves e estados feitos com ele continuam guardados.").arg(it->text(Nome)))
+    if (QMessageBox::question(this, T("Núcleos"),
+                              T("Remover “%1”?\nSaves e estados feitos com ele continuam guardados.").arg(it->text(Nome)))
         != QMessageBox::Yes)
         return;
     if (!QFile::remove(pastaNucleos() + QLatin1Char('/') + so)) {
-        QMessageBox::warning(this, tr("Núcleos"), tr("Não consegui remover %1.").arg(so));
+        QMessageBox::warning(this, T("Núcleos"), T("Não consegui remover %1.").arg(so));
         return;
     }
     preencher();

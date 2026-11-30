@@ -1,3 +1,4 @@
+#include "traducao.h"
 #include "esquemas.h"
 #include "controles.h"
 #include "retroarch.h"
@@ -96,7 +97,7 @@ const QList<Console> &consoles() {
         const QColor escuro(70, 70, 82), cinza(135, 135, 148), claro(205, 205, 212);
         QList<Console> l;
 
-        Console md{QStringLiteral("Mega Drive (6 botões)"), QStringLiteral("Genesis Plus GX"),
+        Console md{T("Mega Drive (6 botões)"), QStringLiteral("Genesis Plus GX"),
                    [](QPainter &p) {
                        preencher(p, arred(40, 50, 320, 150, 75), QColor(45, 45, 52));
                        preencher(p, elipse(65, 80, 90, 90), QColor(62, 62, 72));
@@ -246,7 +247,7 @@ const QList<Console> &consoles() {
                    << circ(QStringLiteral("B"), QStringLiteral("b"), 302, 135, 14, claro, QColor(40, 40, 50), 'b');
         l << gba;
 
-        Console gb{QStringLiteral("Game Boy / Super Game Boy"), QStringLiteral("mGBA"),
+        Console gb{T("Game Boy / Super Game Boy"), QStringLiteral("mGBA"),
                    [](QPainter &p) {
                        preencher(p, arred(125, 15, 150, 230, 14), QColor(200, 200, 190));
                        preencher(p, arred(140, 28, 120, 95, 6), QColor(70, 75, 80));
@@ -325,12 +326,12 @@ const QList<Console> &consoles() {
         const QList<std::tuple<QString, QString, double, double, char>> chaves = {
             {QStringLiteral("RESET"), QStringLiteral("start"), 20, 70, 'd'},
             {QStringLiteral("SELECT"), QStringLiteral("select"), 20, 105, 'd'},
-            {QStringLiteral("COR"), QStringLiteral("l3"), 20, 140, 'd'},
-            {QStringLiteral("P&B"), QStringLiteral("r3"), 20, 175, 'd'},
-            {QStringLiteral("DIF.E A"), QStringLiteral("l"), 330, 70, 'e'},
-            {QStringLiteral("DIF.E B"), QStringLiteral("l2"), 330, 105, 'e'},
-            {QStringLiteral("DIF.D A"), QStringLiteral("r"), 330, 140, 'e'},
-            {QStringLiteral("DIF.D B"), QStringLiteral("r2"), 330, 175, 'e'},
+            {T("COR"), QStringLiteral("l3"), 20, 140, 'd'},
+            {T("P&B"), QStringLiteral("r3"), 20, 175, 'd'},
+            {T("DIF.E A"), QStringLiteral("l"), 330, 70, 'e'},
+            {T("DIF.E B"), QStringLiteral("l2"), 330, 105, 'e'},
+            {T("DIF.D A"), QStringLiteral("r"), 330, 140, 'e'},
+            {T("DIF.D B"), QStringLiteral("r2"), 330, 175, 'e'},
         };
         for (const auto &[rot, id, x, y, lado] : chaves)
             atari.botoes << ret(rot, id, x, y, 50, 14, chave, Qt::white, lado, Retangulo);
@@ -348,12 +349,12 @@ const QList<Console> &consoles() {
                       << circ(QStringLiteral("B"), QStringLiteral("a"), 263, 145, 15, QColor(235, 200, 40), Qt::black, 'b')
                       << circ(QStringLiteral("C"), QStringLiteral("y"), 304, 133, 15, QColor(40, 160, 70), Qt::white, 'b')
                       << circ(QStringLiteral("D"), QStringLiteral("x"), 345, 124, 15, QColor(40, 90, 200), Qt::white, 'b')
-                      << ret(QStringLiteral("FICHA"), QStringLiteral("select"), 215, 72, 46, 12, cinza, Qt::white, 'a')
+                      << ret(T("FICHA"), QStringLiteral("select"), 215, 72, 46, 12, cinza, Qt::white, 'a')
                       << ret(QStringLiteral("START"), QStringLiteral("start"), 280, 72, 46, 12, cinza, Qt::white, 'a');
         l << neogeo;
 
         // Supermodel (Model 3): corridas como Daytona USA 2 e Sega Rally 2
-        Console model3{QStringLiteral("Supermodel (Daytona 2, Sega Rally 2)"), QStringLiteral("Supermodel"),
+        Console model3{T("Supermodel (Daytona 2, Sega Rally 2)"), QStringLiteral("Supermodel"),
                        [](QPainter &p) {
                            preencher(p, arred(15, 40, 370, 215, 16), QColor(45, 45, 60));
                            QPainterPath volante = elipse(40, 60, 120, 120);
@@ -363,16 +364,16 @@ const QList<Console> &consoles() {
                            volante.setFillRule(Qt::OddEvenFill);
                            p.drawPath(volante);
                        }, {}, {}};
-        model3.botoes << ret(QStringLiteral("MARCHA −"), QStringLiteral("l"), 185, 55, 60, 14, cinza, Qt::white, 'a')
-                      << ret(QStringLiteral("MARCHA +"), QStringLiteral("r"), 255, 55, 60, 14, cinza, Qt::white, 'a')
-                      << ret(QStringLiteral("FREIO"), QStringLiteral("l2"), 228, 175, 34, 50, QColor(110, 110, 125), Qt::white,
+        model3.botoes << ret(T("MARCHA −"), QStringLiteral("l"), 185, 55, 60, 14, cinza, Qt::white, 'a')
+                      << ret(T("MARCHA +"), QStringLiteral("r"), 255, 55, 60, 14, cinza, Qt::white, 'a')
+                      << ret(T("FREIO"), QStringLiteral("l2"), 228, 175, 34, 50, QColor(110, 110, 125), Qt::white,
                              'a', Retangulo)
-                      << ret(QStringLiteral("ACEL."), QStringLiteral("r2"), 272, 175, 34, 50, QColor(110, 110, 125), Qt::white,
+                      << ret(T("ACEL."), QStringLiteral("r2"), 272, 175, 34, 50, QColor(110, 110, 125), Qt::white,
                              'a', Retangulo)
                       << circ(QStringLiteral("N"), QStringLiteral("y"), 350, 195, 9, escuro, Qt::white, 'b')
-                      << ret(QStringLiteral("FREIO DE MÃO"), QStringLiteral("b"), 185, 128, 70, 14, escuro, Qt::white, 'b')
+                      << ret(T("FREIO DE MÃO"), QStringLiteral("b"), 185, 128, 70, 14, escuro, Qt::white, 'b')
                       << ret(QStringLiteral("START"), QStringLiteral("start"), 40, 214, 46, 13, QColor(200, 40, 40), Qt::white, 'd')
-                      << ret(QStringLiteral("FICHA"), QStringLiteral("select"), 130, 214, 46, 13, cinza, Qt::white, 'd');
+                      << ret(T("FICHA"), QStringLiteral("select"), 130, 214, 46, 13, cinza, Qt::white, 'd');
         model3.botoes << cruz(290, 108, 13, 12, escuro);   // visões (VR) no direcional
         model3.analogicos << Analogico{QPointF(100, 120), 22, QStringLiteral("l"), QStringLiteral("l"), QString(), 'b'}
                           << Analogico{QPointF(350, 120), 18, QStringLiteral("r"), QStringLiteral("r"), QString(), 'a'};
@@ -389,10 +390,10 @@ QString nomeCurto(const QString &t) {
         {QStringLiteral("up"), QStringLiteral("↑")}, {QStringLiteral("down"), QStringLiteral("↓")},
         {QStringLiteral("left"), QStringLiteral("←")}, {QStringLiteral("right"), QStringLiteral("→")},
         {QStringLiteral("enter"), QStringLiteral("Enter")}, {QStringLiteral("kp_enter"), QStringLiteral("Num Enter")},
-        {QStringLiteral("shift"), QStringLiteral("Shift")}, {QStringLiteral("rshift"), QStringLiteral("Shift dir.")},
-        {QStringLiteral("ctrl"), QStringLiteral("Ctrl")}, {QStringLiteral("rctrl"), QStringLiteral("Ctrl dir.")},
+        {QStringLiteral("shift"), QStringLiteral("Shift")}, {QStringLiteral("rshift"), T("Shift dir.")},
+        {QStringLiteral("ctrl"), QStringLiteral("Ctrl")}, {QStringLiteral("rctrl"), T("Ctrl dir.")},
         {QStringLiteral("alt"), QStringLiteral("Alt")}, {QStringLiteral("ralt"), QStringLiteral("AltGr")},
-        {QStringLiteral("space"), QStringLiteral("Espaço")}, {QStringLiteral("backspace"), QStringLiteral("Backspace")},
+        {QStringLiteral("space"), T("Espaço")}, {QStringLiteral("backspace"), QStringLiteral("Backspace")},
         {QStringLiteral("tab"), QStringLiteral("Tab")}, {QStringLiteral("escape"), QStringLiteral("Esc")},
         {QStringLiteral("pageup"), QStringLiteral("PgUp")}, {QStringLiteral("pagedown"), QStringLiteral("PgDn")},
         {QStringLiteral("insert"), QStringLiteral("Insert")}, {QStringLiteral("del"), QStringLiteral("Delete")},
@@ -420,11 +421,11 @@ QString nomeControle(const QString &btn, const QString &eixo) {
                                                          {QStringLiteral("down"), QStringLiteral("↓")},
                                                          {QStringLiteral("left"), QStringLiteral("←")},
                                                          {QStringLiteral("right"), QStringLiteral("→")}};
-            return QObject::tr("Dir. %1").arg(dir.value(btn.mid(2), btn));
+            return T("Dir. %1").arg(dir.value(btn.mid(2), btn));
         }
-        return QObject::tr("Bot. %1").arg(btn);
+        return T("Bot. %1").arg(btn);
     }
-    if (!eixo.isEmpty()) return QObject::tr("Eixo %1").arg(eixo);
+    if (!eixo.isEmpty()) return T("Eixo %1").arg(eixo);
     return {};
 }
 
@@ -627,9 +628,9 @@ void DesenhoControle::paintEvent(QPaintEvent *) {
                                                          baixo.isEmpty() ? QStringLiteral("—") : baixo,
                                                          dir.isEmpty() ? QStringLiteral("—") : dir);
         if (!a.clique.isEmpty() && !nomeCurto(m_teclas.value(a.clique)).isEmpty())
-            partes << tr("clique: %1").arg(nomeCurto(m_teclas.value(a.clique)));
+            partes << T("clique: %1").arg(nomeCurto(m_teclas.value(a.clique)));
         if (m_leitor && m_leitor->quantos() && m_eixo.contains(pre + QStringLiteral("_x_plus")))
-            partes << tr("Eixos %1/%2").arg(m_eixo.value(pre + QStringLiteral("_x_plus")).mid(1),
+            partes << T("Eixos %1/%2").arg(m_eixo.value(pre + QStringLiteral("_x_plus")).mid(1),
                                              m_eixo.value(pre + QStringLiteral("_y_plus")).mid(1));
         etiqueta(p, QRectF(a.c.x() - a.raio, a.c.y() - a.raio, 2 * a.raio, 2 * a.raio), a.lado, partes.join(QLatin1Char('\n')));
     }
@@ -638,11 +639,11 @@ void DesenhoControle::paintEvent(QPaintEvent *) {
     QFont f = font();
     p.setFont(f);
     p.drawText(rect().adjusted(8, 4, -8, -4), Qt::AlignTop | Qt::AlignLeft,
-               c.nucleo.isEmpty() ? tr("%1 — jogador %2 — cada botão mostra o que ele faz no RetroArch").arg(c.nome).arg(m_jogador)
-                                  : tr("%1 — núcleo %2 — jogador %3").arg(c.nome, c.nucleo).arg(m_jogador));
+               c.nucleo.isEmpty() ? T("%1 — jogador %2 — cada botão mostra o que ele faz no RetroArch").arg(c.nome).arg(m_jogador)
+                                  : T("%1 — núcleo %2 — jogador %3").arg(c.nome, c.nucleo).arg(m_jogador));
     if (!hasFocus())
         p.drawText(rect().adjusted(8, 4, -8, -6), Qt::AlignBottom | Qt::AlignHCenter,
-                   tr("Clique aqui para testar o teclado; clique num botão para trocar a tecla ou o botão do controle."));
+                   T("Clique aqui para testar o teclado; clique num botão para trocar a tecla ou o botão do controle."));
 }
 
 bool DesenhoControle::event(QEvent *e) {
@@ -682,11 +683,11 @@ void DesenhoControle::keyReleaseEvent(QKeyEvent *e) {
 namespace {
 QString nomeDaAcao(const QString &id) {
     static const QHash<QString, QString> nomes = {
-        {QStringLiteral("up"), QObject::tr("Cima")}, {QStringLiteral("down"), QObject::tr("Baixo")},
-        {QStringLiteral("left"), QObject::tr("Esquerda")}, {QStringLiteral("right"), QObject::tr("Direita")},
-        {QStringLiteral("menu_toggle"), QObject::tr("Menu do RetroArch")},
-        {QStringLiteral("l3"), QObject::tr("Apertar o analógico esquerdo")},
-        {QStringLiteral("r3"), QObject::tr("Apertar o analógico direito")},
+        {QStringLiteral("up"), T("Cima")}, {QStringLiteral("down"), T("Baixo")},
+        {QStringLiteral("left"), T("Esquerda")}, {QStringLiteral("right"), T("Direita")},
+        {QStringLiteral("menu_toggle"), T("Menu do RetroArch")},
+        {QStringLiteral("l3"), T("Apertar o analógico esquerdo")},
+        {QStringLiteral("r3"), T("Apertar o analógico direito")},
     };
     return nomes.value(id);
 }
@@ -734,27 +735,27 @@ void DesenhoControle::mousePressEvent(QMouseEvent *e) {
     }
     // analógico: uma entrada por direção (e o clique, se houver)
     QMenu menu(this);
-    const QString lado = id == QLatin1String("l") ? tr("esquerdo") : tr("direito");
+    const QString lado = id == QLatin1String("l") ? T("esquerdo") : T("direito");
     const QList<QPair<QString, QString>> dirs = {
-        {id + QStringLiteral("_y_minus"), tr("↑ para cima")}, {id + QStringLiteral("_y_plus"), tr("↓ para baixo")},
-        {id + QStringLiteral("_x_minus"), tr("← para a esquerda")}, {id + QStringLiteral("_x_plus"), tr("→ para a direita")},
+        {id + QStringLiteral("_y_minus"), T("↑ para cima")}, {id + QStringLiteral("_y_plus"), T("↓ para baixo")},
+        {id + QStringLiteral("_x_minus"), T("← para a esquerda")}, {id + QStringLiteral("_x_plus"), T("→ para a direita")},
     };
     for (const auto &d : dirs) {
-        const QString nome = tr("%1: analógico %2 %3").arg(c.nome, lado, d.second);
-        QMenu *sub = menu.addMenu(tr("Analógico %1 %2").arg(lado, d.second));
-        sub->addAction(tr("Escolher o botão ou eixo do controle…"), this, [=] { trocar(d.first, nome, 0); });
-        sub->addAction(tr("Escolher a tecla…"), this, [=] { trocar(d.first, nome, 1); });
-        sub->addAction(tr("Voltar ao automático (perfil do controle)"), this, [=] { trocar(d.first, nome, 2); });
+        const QString nome = T("%1: analógico %2 %3").arg(c.nome, lado, d.second);
+        QMenu *sub = menu.addMenu(T("Analógico %1 %2").arg(lado, d.second));
+        sub->addAction(T("Escolher o botão ou eixo do controle…"), this, [=] { trocar(d.first, nome, 0); });
+        sub->addAction(T("Escolher a tecla…"), this, [=] { trocar(d.first, nome, 1); });
+        sub->addAction(T("Voltar ao automático (perfil do controle)"), this, [=] { trocar(d.first, nome, 2); });
     }
     for (const Analogico &a : c.analogicos)
         if (a.x == id && !a.clique.isEmpty()) {
             menu.addSeparator();
             const QString clique = a.clique;
-            const QString nome = tr("%1: %2").arg(c.nome, nomeDaAcao(clique));
+            const QString nome = T("%1: %2").arg(c.nome, nomeDaAcao(clique));
             QMenu *sub = menu.addMenu(nomeDaAcao(clique));
-            sub->addAction(tr("Escolher o botão do controle…"), this, [=] { trocar(clique, nome, 0); });
-            sub->addAction(tr("Escolher a tecla…"), this, [=] { trocar(clique, nome, 1); });
-            sub->addAction(tr("Voltar ao automático (perfil do controle)"), this, [=] { trocar(clique, nome, 2); });
+            sub->addAction(T("Escolher o botão do controle…"), this, [=] { trocar(clique, nome, 0); });
+            sub->addAction(T("Escolher a tecla…"), this, [=] { trocar(clique, nome, 1); });
+            sub->addAction(T("Voltar ao automático (perfil do controle)"), this, [=] { trocar(clique, nome, 2); });
         }
     menu.exec(onde);
 }
@@ -762,11 +763,11 @@ void DesenhoControle::mousePressEvent(QMouseEvent *e) {
 void DesenhoControle::menuDoBotao(const QString &id, const QString &nome, const QPoint &onde) {
     QMenu menu(this);
     menu.addSection(nome);
-    menu.addAction(QIcon::fromTheme(QStringLiteral("input-gaming")), tr("Escolher o botão do controle…"), this,
+    menu.addAction(QIcon::fromTheme(QStringLiteral("input-gaming")), T("Escolher o botão do controle…"), this,
                    [=] { trocar(id, nome, 0); });
-    menu.addAction(QIcon::fromTheme(QStringLiteral("input-keyboard")), tr("Escolher a tecla…"), this, [=] { trocar(id, nome, 1); });
+    menu.addAction(QIcon::fromTheme(QStringLiteral("input-keyboard")), T("Escolher a tecla…"), this, [=] { trocar(id, nome, 1); });
     menu.addSeparator();
-    menu.addAction(tr("Voltar ao automático (perfil do controle)"), this, [=] { trocar(id, nome, 2); });
+    menu.addAction(T("Voltar ao automático (perfil do controle)"), this, [=] { trocar(id, nome, 2); });
     menu.exec(onde);
 }
 
@@ -788,8 +789,8 @@ void DesenhoControle::trocar(const QString &id, const QString &nome, int como) {
                 QStringList outros = Ra::usosDaTecla(d.valor());
                 outros.removeAll(chave);
                 if (!outros.isEmpty()
-                    && QMessageBox::question(this, tr("Tecla em uso"),
-                                             tr("A tecla “%1” já é usada em:\n%2\n\nUsar também aqui? As duas ações vão "
+                    && QMessageBox::question(this, T("Tecla em uso"),
+                                             T("A tecla “%1” já é usada em:\n%2\n\nUsar também aqui? As duas ações vão "
                                                 "acontecer juntas quando você apertar.")
                                                  .arg(d.valor(), outros.join(QLatin1Char('\n'))))
                            != QMessageBox::Yes)
@@ -801,8 +802,8 @@ void DesenhoControle::trocar(const QString &id, const QString &nome, int como) {
                 QStringList outros = Ra::usosDoBotao(d.botao(), chave);
                 for (QString &o : outros) o = QStringLiteral("• ") + o.mid(6);   // sem "input_"
                 if (!outros.isEmpty()
-                    && QMessageBox::question(this, tr("Botão em uso"),
-                                             tr("Esse botão do controle já é usado em:\n%1\n\nUsar também aqui? As duas "
+                    && QMessageBox::question(this, T("Botão em uso"),
+                                             T("Esse botão do controle já é usado em:\n%1\n\nUsar também aqui? As duas "
                                                 "ações vão acontecer juntas quando você apertar.")
                                                  .arg(outros.join(QLatin1Char('\n'))))
                            != QMessageBox::Yes)
@@ -854,8 +855,8 @@ PaginaEsquemas::PaginaEsquemas(QWidget *pai) : QWidget(pai) {
     m_console = new QComboBox;
     for (const Console &c : consoles()) m_console->addItem(c.nome);
     m_jogador = new QComboBox;
-    m_jogador->addItems({tr("Jogador 1"), tr("Jogador 2")});
-    topo->addWidget(new QLabel(tr("Console:")));
+    m_jogador->addItems({T("Jogador 1"), T("Jogador 2")});
+    topo->addWidget(new QLabel(T("Console:")));
     topo->addWidget(m_console);
     topo->addWidget(m_jogador);
     topo->addStretch(1);
@@ -863,7 +864,7 @@ PaginaEsquemas::PaginaEsquemas(QWidget *pai) : QWidget(pai) {
     m_desenho = new DesenhoControle;
     lay->addWidget(m_desenho, 1);
     connect(m_desenho, &DesenhoControle::mudou, this, &PaginaEsquemas::mudou);
-    auto *nota = new QLabel(tr("Cada botão mostra a tecla (e o botão do controle, se houver um ligado) que o aciona, "
+    auto *nota = new QLabel(T("Cada botão mostra a tecla (e o botão do controle, se houver um ligado) que o aciona, "
                                "pelas configurações atuais e pelo mapeamento do núcleo de cada console. Clique num botão para trocar a tecla ou o botão do controle. "
                                "Aperte para ver o botão acender: as teclas valem com o desenho selecionado (clique nele)."));
     nota->setWordWrap(true);

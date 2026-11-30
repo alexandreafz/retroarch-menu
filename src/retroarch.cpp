@@ -1,3 +1,4 @@
+#include "traducao.h"
 #include "retroarch.h"
 
 #include <QCoreApplication>
@@ -297,7 +298,7 @@ QString salvarPerfilControle(const QString &nome, int vendor, int produto, const
         else perfil.definir(QStringLiteral("input_") + b.key(), b.value());
     }
     if (!perfil.salvar()) {
-        if (erro) *erro = QStringLiteral("Não consegui gravar %1.").arg(arquivo);
+        if (erro) *erro = T("Não consegui gravar %1.").arg(arquivo);
         return {};
     }
     definir({{QStringLiteral("joypad_autoconfig_dir"), minha}});
@@ -375,7 +376,7 @@ QString salvarPerfilTeclado(const QString &nome, QString *erro) {
     chaves.sort();
     for (const QString &k : std::as_const(chaves)) perfil.definir(k, teclas.value(k));
     if (!perfil.salvar()) {
-        if (erro) *erro = QStringLiteral("Não consegui gravar %1.").arg(arquivo);
+        if (erro) *erro = T("Não consegui gravar %1.").arg(arquivo);
         return {};
     }
     return arquivo;
@@ -383,14 +384,14 @@ QString salvarPerfilTeclado(const QString &nome, QString *erro) {
 
 bool excluirPerfilTeclado(const QString &nome, QString *erro) {
     if (QFile::remove(arquivoPerfilTeclado(nome))) return true;
-    if (erro) *erro = QStringLiteral("Não consegui apagar %1.").arg(arquivoPerfilTeclado(nome));
+    if (erro) *erro = T("Não consegui apagar %1.").arg(arquivoPerfilTeclado(nome));
     return false;
 }
 
 bool restaurarPerfilTeclado(const QString &nome, QString *erro) {
     Cfg perfil(arquivoPerfilTeclado(nome));
     if (!perfil.carregar()) {
-        if (erro) *erro = QStringLiteral("Não consegui ler %1.").arg(perfil.caminho());
+        if (erro) *erro = T("Não consegui ler %1.").arg(perfil.caminho());
         return false;
     }
     QHash<QString, QString> v;
@@ -449,13 +450,13 @@ bool definirPistolaSaturn(const QString &nomeJogo, int dispositivo, QString *err
     if (!c.alterado()) return true;
     if (c.chaves().isEmpty()) {   // não sobrou nada: sem o arquivo, o jogo volta a usar o do núcleo
         if (existia && !QFile::remove(c.caminho())) {
-            if (erro) *erro = QStringLiteral("Não consegui apagar %1.").arg(c.caminho());
+            if (erro) *erro = T("Não consegui apagar %1.").arg(c.caminho());
             return false;
         }
         return true;
     }
     if (!c.salvar()) {
-        if (erro) *erro = QStringLiteral("Não consegui gravar %1.").arg(c.caminho());
+        if (erro) *erro = T("Não consegui gravar %1.").arg(c.caminho());
         return false;
     }
     return true;
@@ -472,7 +473,7 @@ bool definirOpcaoNucleo(const QString &nucleo, const QString &chave, const QStri
     c.carregar();
     c.definir(chave, valor);
     if (c.alterado() && !c.salvar()) {
-        if (erro) *erro = QStringLiteral("Não consegui gravar %1.").arg(c.caminho());
+        if (erro) *erro = T("Não consegui gravar %1.").arg(c.caminho());
         return false;
     }
     return true;
@@ -497,7 +498,7 @@ bool definirSeisBotoesMegaDrive(int jogador, bool ligado, QString *erro) {
             continue;
         }
         if (!c.salvar()) {
-            if (erro) *erro = QStringLiteral("Não consegui gravar %1.").arg(c.caminho());
+            if (erro) *erro = T("Não consegui gravar %1.").arg(c.caminho());
             return false;
         }
     }
@@ -506,7 +507,7 @@ bool definirSeisBotoesMegaDrive(int jogador, bool ligado, QString *erro) {
     pico.definir(QStringLiteral("picodrive_input%1").arg(jogador),
                  ligado ? QStringLiteral("6 button pad") : QStringLiteral("3 button pad"));
     if (pico.alterado() && !pico.salvar()) {
-        if (erro) *erro = QStringLiteral("Não consegui gravar %1.").arg(pico.caminho());
+        if (erro) *erro = T("Não consegui gravar %1.").arg(pico.caminho());
         return false;
     }
     return true;
@@ -533,7 +534,7 @@ bool guardarPerfilControle(const QString &nome, const QString &arquivoAtivo, QSt
     QDir().mkpath(pastaPerfisControle());
     QFile::remove(destino);
     if (!QFile::copy(arquivoAtivo, destino)) {
-        if (erro) *erro = QStringLiteral("Não consegui gravar %1.").arg(destino);
+        if (erro) *erro = T("Não consegui gravar %1.").arg(destino);
         return false;
     }
     return true;
@@ -542,11 +543,11 @@ bool guardarPerfilControle(const QString &nome, const QString &arquivoAtivo, QSt
 namespace {
 bool renomearArquivo(const QString &de, const QString &para, QString *erro) {
     if (QFileInfo::exists(para)) {
-        if (erro) *erro = QStringLiteral("Já existe um perfil com esse nome.");
+        if (erro) *erro = T("Já existe um perfil com esse nome.");
         return false;
     }
     if (QFile::rename(de, para)) return true;
-    if (erro) *erro = QStringLiteral("Não consegui renomear %1.").arg(de);
+    if (erro) *erro = T("Não consegui renomear %1.").arg(de);
     return false;
 }
 } // namespace
@@ -570,7 +571,7 @@ QHash<QString, QString> bindsPerfilControle(const QString &nome) {
 
 bool excluirPerfilControle(const QString &nome, QString *erro) {
     if (QFile::remove(arquivoPerfilGuardado(nome))) return true;
-    if (erro) *erro = QStringLiteral("Não consegui apagar %1.").arg(arquivoPerfilGuardado(nome));
+    if (erro) *erro = T("Não consegui apagar %1.").arg(arquivoPerfilGuardado(nome));
     return false;
 }
 
@@ -578,7 +579,7 @@ QString restaurarPerfilControle(const QString &nome, QString *erro) {
     const QString origem = arquivoPerfilGuardado(nome);
     Cfg c(origem);
     if (!c.carregar() || c.valor(QStringLiteral("input_device")).isEmpty()) {
-        if (erro) *erro = QStringLiteral("Não consegui ler %1.").arg(origem);
+        if (erro) *erro = T("Não consegui ler %1.").arg(origem);
         return {};
     }
     prepararPastaPerfis();
@@ -587,7 +588,7 @@ QString restaurarPerfilControle(const QString &nome, QString *erro) {
                                              c.valor(QStringLiteral("input_product_id")).toInt());
     QFile::remove(ativo);
     if (!QFile::copy(origem, ativo)) {
-        if (erro) *erro = QStringLiteral("Não consegui gravar %1.").arg(ativo);
+        if (erro) *erro = T("Não consegui gravar %1.").arg(ativo);
         return {};
     }
     definir({{QStringLiteral("joypad_autoconfig_dir"), pastaPerfis()}});

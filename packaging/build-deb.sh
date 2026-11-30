@@ -38,10 +38,24 @@ Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: retroarch-menu
 
 Files: *
-Copyright: $(date +%Y) alexandreafz <113800917+alexandreafz@users.noreply.github.com>
-License: GPL-3+
- On Debian systems, the full text of the GNU General Public License version 3
- can be found in /usr/share/common-licenses/GPL-3.
+Copyright: $(date +%Y) Alexandre Ferreira <alexandreafz@users.noreply.github.com>
+License: MIT
+
+
+License: MIT
+ Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files (the "Software"), to deal
+ in the Software without restriction, including without limitation the rights
+ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ copies of the Software, and to permit persons to whom the Software is
+ furnished to do so, subject to the following conditions:
+ .
+ The above copyright notice and this permission notice shall be included in all
+ copies or substantial portions of the Software.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
 EOF
 gzip -9n -c > "${DOC}/changelog.gz" << EOF
 ${PKG} (${DEBVERSION}) unstable; urgency=low
@@ -73,11 +87,13 @@ Installed-Size: ${INSTALLED_SIZE}
 Depends: ${DEPENDS}, flatpak, unzip
 Recommends: qt6-wayland
 Suggests: kglobalacceld
-Description: menu em Qt6 para o RetroArch do flatpak
- Janela simples para carregar jogos (recentes ou da pasta de jogos), salvar
- e carregar em slots com miniatura, escolher shaders e filtros de vídeo e
- configurar teclado, controle e atalhos do RetroArch (org.libretro.RetroArch).
- Conversa com o RetroArch pelos comandos de rede (UDP 55355).
+Description: external Qt6 menu for RetroArch / menu externo em Qt6 para o RetroArch
+ Simple window to load games (recent ones or from the games folder), save and
+ load slots with thumbnails, pick shaders and video filters, set up keyboard,
+ controller and hotkeys, install cores and play over netplay, for the RetroArch
+ flatpak (org.libretro.RetroArch) or the system RetroArch. Talks to RetroArch
+ through its network commands (UDP 55355). Interface in English or Brazilian
+ Portuguese.
 EOF
 
 mkdir -p "${DIST}"

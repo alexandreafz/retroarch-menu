@@ -1,0 +1,468 @@
+# Traduções para o inglês: português<TAB>inglês (escritos como no código C++)
+Menu do RetroArch	RetroArch Menu
+Abrir/fechar o menu	Open/close the menu
+O serviço de atalhos do Plasma (kglobalaccel) não está disponível.	The Plasma shortcut service (kglobalaccel) is not available.
+O arquivo %1 não está instalado. Instale o pacote .deb do menu.	The file %1 is not installed. Install the menu's .deb package.
+“%1” (%2)	“%1” (%2)
+outra ação	another action
+%1 já é usado por %2.	%1 is already used by %2.
+O Plasma não aceitou o atalho.	Plasma did not accept the shortcut.
+Aperte o botão do controle para <b>%1</b>…	Press the controller button for <b>%1</b>…
+Aperte a tecla para <b>%1</b>…	Press the key for <b>%1</b>…
+Limpar	Clear
+Nenhum controle encontrado. Ligue o controle e abra esta janela de novo.	No controller found. Turn the controller on and open this window again.
+Controles: %1	Controllers: %1
+Esc cancela.	Esc cancels.
+Essa tecla o RetroArch não reconhece. Escolha outra.	RetroArch does not recognize this key. Choose another one.
+B	B
+A	A
+Y	Y
+X	X
+Select	Select
+Start	Start
+Cima	Up
+Baixo	Down
+Esquerda	Left
+Direita	Right
+L	L
+R	R
+L2	L2
+R2	R2
+L3	L3
+R3	R3
+Analógico esquerdo ←	Left stick ←
+Analógico esquerdo →	Left stick →
+Analógico esquerdo ↑	Left stick ↑
+Analógico esquerdo ↓	Left stick ↓
+Analógico direito ←	Right stick ←
+Analógico direito →	Right stick →
+Analógico direito ↑	Right stick ↑
+Analógico direito ↓	Right stick ↓
+Tecla de ativação dos atalhos	Hotkey enable
+Sair do RetroArch	Quit RetroArch
+Fechar o jogo	Close the game
+Reiniciar o jogo	Reset the game
+Salvar no slot atual	Save to the current slot
+Carregar do slot atual	Load from the current slot
+Próximo slot	Next slot
+Slot anterior	Previous slot
+Pausa	Pause
+Acelerar (segurar)	Fast-forward (hold)
+Tela cheia	Fullscreen
+Captura de tela	Screenshot
+Gatilho	Trigger
+Recarregar	Reload
+Jogador %1: %2	Player %1: %2
+Jogador %1: pistola, %2	Player %1: light gun, %2
+Salvar como novo…	Save as new…
+Substituir pelo atual	Replace with current
+Restaurar	Restore
+Renomear…	Rename…
+Excluir…	Delete…
+Fechar	Close
+Guarda o que está valendo agora com um nome novo.	Saves the current settings under a new name.
+Grava o que está valendo agora por cima do perfil escolhido.	Writes the current settings over the selected profile.
+Volta a usar o perfil escolhido.	Goes back to using the selected profile.
+Nome do novo perfil:	Name of the new profile:
+Já existe um perfil “%1”. Escolha-o na lista e use “Substituir pelo atual”.	A profile “%1” already exists. Select it in the list and use “Replace with current”.
+Gravar o que está valendo agora por cima do perfil “%1”?	Write the current settings over the profile “%1”?
+Perfil “%1” restaurado. Vale na próxima vez que o jogo for aberto.	Profile “%1” restored. It takes effect the next time the game is opened.
+Novo nome para “%1”:	New name for “%1”:
+Excluir o perfil “%1”?	Delete the profile “%1”?
+Direcional %1	D-pad %1
+Botão %1	Button %1
+Eixo %1	Axis %1
+Configuração atual	Current settings
+Esquemas dos consoles	Console layouts
+Pistola (Saturn)	Light gun (Saturn)
+Jogador 1	Player 1
+Jogador 2	Player 2
+Atalhos (teclas de função)	Hotkeys (function keys)
+Usa o:	Uses:
+Controle %1	Controller %1
+Ordem em que o RetroArch encontrou os controles: o primeiro ligado é o 1.	Order in which RetroArch found the controllers: the first one connected is 1.
+Mega Drive: controle de 6 botões	Mega Drive: 6-button controller
+Genesis Plus GX e PicoDrive usam o controle de 6 botões (X, Y, Z e Mode) em todos os jogos.\nDesligado: o Genesis Plus GX só usa 6 botões nos jogos que declaram suporte; o PicoDrive usa 3 botões.\nAlguns jogos antigos de 3 botões funcionam mal com o de 6 (ex.: Ms. Pac-Man).	Genesis Plus GX and PicoDrive use the 6-button controller (X, Y, Z and Mode) in every game.\nOff: Genesis Plus GX only uses 6 buttons in games that declare support; PicoDrive uses 3 buttons.\nSome old 3-button games misbehave with the 6-button controller (e.g. Ms. Pac-Man).
+Controle de 6 botões	6-button controller
+Vale na próxima vez que o jogo for aberto. Se o jogo aberto agora é de Mega Drive, feche-o e marque de novo: ao fechar, o RetroArch regrava as opções e o remapeamento do núcleo com o que tinha antes.	Takes effect the next time the game is opened. If the game open now is a Mega Drive game, close it and tick this again: when closing, RetroArch rewrites the core options and remapping with what it had before.
+Ação	Action
+Teclado	Keyboard
+Controle	Controller
+Clique duas vezes (ou Enter) numa célula para trocar. “Automático” = o RetroArch usa a configuração que já conhece do seu controle. As mudanças valem na próxima vez que o jogo for aberto.	Double-click (or Enter) a cell to change it. “Automatic” = RetroArch uses the configuration it already knows for your controller. Changes take effect the next time the game is opened.
+Controle…	Controller…
+Perfis salvos do controle: salvar a coluna Controle, restaurar, renomear e excluir.	Saved controller profiles: save the Controller column, restore, rename and delete.
+Teclado…	Keyboard…
+Perfis salvos do teclado (jogadores 1 e 2 e atalhos): salvar, restaurar, renomear e excluir.	Saved keyboard profiles (players 1 and 2 and hotkeys): save, restore, rename and delete.
+Perfis salvos:	Saved profiles:
+Automático	Automatic
+Tecla em uso	Key in use
+A tecla “%1” já é usada em:\n%2\n\nUsar também aqui? As duas ações vão acontecer juntas quando você apertar.	The key “%1” is already used in:\n%2\n\nUse it here too? Both actions will happen together when you press it.
+Botão em uso	Button in use
+Esse botão do controle já é usado em:\n%1\n\nUsar também aqui? As duas ações vão acontecer juntas quando você apertar.	This controller button is already used in:\n%1\n\nUse it here too? Both actions will happen together when you press it.
+Nenhum controle ligado. Ligue o controle e tente de novo.	No controller connected. Turn the controller on and try again.
+Perfil do controle	Controller profile
+Controle:	Controller:
+Nenhum controle escolhido.	No controller selected.
+Perfis do controle	Controller profiles
+Um perfil do controle guarda a coluna Controle do <b>Jogador %1</b> (o escolhido no alto da página). Restaurar põe esses botões de volta para esse jogador. As teclas não mudam.	A controller profile stores the Controller column of <b>Player %1</b> (the one selected at the top of the page). Restoring puts those buttons back for that player. Keys do not change.
+Novo perfil	New profile
+Perfis do teclado	Keyboard profiles
+Um perfil do teclado guarda todas as teclas: jogadores 1 e 2 e os atalhos. Os botões do controle não mudam.	A keyboard profile stores every key: players 1 and 2 and the hotkeys. Controller buttons do not change.
+Meu teclado	My keyboard
+Mega Drive (6 botões)	Mega Drive (6 buttons)
+Game Boy / Super Game Boy	Game Boy / Super Game Boy
+COR	COLOR
+P&B	B&W
+DIF.E A	L.DIFF A
+DIF.E B	L.DIFF B
+DIF.D A	R.DIFF A
+DIF.D B	R.DIFF B
+FICHA	COIN
+Supermodel (Daytona 2, Sega Rally 2)	Supermodel (Daytona 2, Sega Rally 2)
+MARCHA −	GEAR −
+MARCHA +	GEAR +
+FREIO	BRAKE
+ACEL.	GAS
+FREIO DE MÃO	HANDBRAKE
+Shift dir.	Right Shift
+Ctrl dir.	Right Ctrl
+Espaço	Space
+Dir. %1	D-pad %1
+Bot. %1	Btn %1
+clique: %1	click: %1
+Eixos %1/%2	Axes %1/%2
+%1 — jogador %2 — cada botão mostra o que ele faz no RetroArch	%1 — player %2 — each button shows what it does in RetroArch
+%1 — núcleo %2 — jogador %3	%1 — core %2 — player %3
+Clique aqui para testar o teclado; clique num botão para trocar a tecla ou o botão do controle.	Click here to test the keyboard; click a button to change its key or controller button.
+Apertar o analógico esquerdo	Press the left stick
+Apertar o analógico direito	Press the right stick
+esquerdo	left
+direito	right
+↑ para cima	↑ up
+↓ para baixo	↓ down
+← para a esquerda	← left
+→ para a direita	→ right
+%1: analógico %2 %3	%1: %2 stick %3
+Analógico %1 %2	%1 stick %2
+Escolher o botão ou eixo do controle…	Choose the controller button or axis…
+Escolher a tecla…	Choose the key…
+Voltar ao automático (perfil do controle)	Back to automatic (controller profile)
+%1: %2	%1: %2
+Escolher o botão do controle…	Choose the controller button…
+Console:	Console:
+Cada botão mostra a tecla (e o botão do controle, se houver um ligado) que o aciona, pelas configurações atuais e pelo mapeamento do núcleo de cada console. Clique num botão para trocar a tecla ou o botão do controle. Aperte para ver o botão acender: as teclas valem com o desenho selecionado (clique nele).	Each button shows the key (and the controller button, if one is connected) that triggers it, based on the current settings and on each console's core mapping. Click a button to change its key or controller button. Press to see the button light up: keys work while the drawing is selected (click it).
+O RetroArch do flatpak (org.libretro.RetroArch) não foi encontrado. Veja em Opções.	The RetroArch flatpak (org.libretro.RetroArch) was not found. See Options.
+O comando retroarch não foi encontrado. Veja em Opções.	The retroarch command was not found. See Options.
+Jogo	Game
+Carregar jogo	Load game
+Saves	Saves
+Filtros	Filters
+Controles	Controls
+Núcleos	Cores
+Netplay	Netplay
+Opções	Options
+RetroArch fechado	RetroArch closed
+Escolha um jogo em “Carregar jogo”.	Choose a game in “Load game”.
+RetroArch aberto sem os comandos do menu	RetroArch open without the menu commands
+Ele foi aberto antes de o menu ligar os comandos. Feche e abra de novo (pelo menu ou não) para poder salvar, carregar e trocar filtros daqui.	It was opened before the menu enabled the commands. Close it and open it again (from the menu or not) to save, load and change filters from here.
+RetroArch aberto, sem jogo	RetroArch open, no game
+Sistema: %1 — %2	System: %1 — %2
+pausado enquanto o menu está na frente	paused while the menu is in front
+rodando	running
+Voltar ao jogo (Esc)	Back to the game (Esc)
+Fechar o menu (Esc)	Close the menu (Esc)
+Jogando: %1	Playing: %1
+Abrir o RetroArch sem jogo (sem tecla)	Open RetroArch without a game (no key)
+Jogo reiniciado.	Game reset.
+Tela cheia / janela	Fullscreen / window
+Tela cheia / janela trocada.	Fullscreen / window toggled.
+Menu do RetroArch aberto/fechado na janela dele.	RetroArch's own menu opened/closed in its window.
+Som	Sound
+Mudo	Mute
+Mudo ligado/desligado.	Mute on/off.
+Volume +	Volume +
+Volume do RetroArch aumentado.	RetroArch volume up.
+Volume −	Volume −
+Volume do RetroArch diminuído.	RetroArch volume down.
+Velocidade	Speed
+Acelerar	Fast-forward
+Acelerar ligado/desligado (aperte de novo para voltar ao normal).	Fast-forward on/off (press again to go back to normal).
+Câmera lenta	Slow motion
+Câmera lenta ligada/desligada.	Slow motion on/off.
+Pausa ligada/desligada.	Pause on/off.
+Disco (jogos de vários CDs)	Disc (multi-CD games)
+Abrir/fechar a bandeja	Open/close the tray
+Bandeja aberta/fechada.	Tray opened/closed.
+Próximo disco	Next disc
+Próximo disco escolhido (feche a bandeja).	Next disc selected (close the tray).
+Disco anterior	Previous disc
+Disco anterior escolhido (feche a bandeja).	Previous disc selected (close the tray).
+Outros	Other
+Mostrar FPS	Show FPS
+Contador de quadros ligado/desligado.	Frame counter on/off.
+Liga/desliga o shader	Shader on/off
+Shader ligado/desligado.	Shader on/off.
+Captura salva na pasta screenshots do RetroArch.	Screenshot saved in RetroArch's screenshots folder.
+Não consegui abrir o RetroArch.	Could not open RetroArch.
+Abrindo o RetroArch…	Opening RetroArch…
+O RetroArch não fechou. Feche pela janela dele.	RetroArch did not close. Close it from its own window.
+vírgula	comma
+ponto	period
+%1 (sem tecla)	%1 (no key)
+%1 (%2 no jogo)	%1 (%2 in game)
+Tirar este da lista	Remove this one from the list
+Apagar todos os recentes	Clear all recent games
+Recentes	Recent
+Apagar todos os jogos recentes?	Clear all recent games?
+Tirar “%1” dos recentes?	Remove “%1” from recent games?
+\n\nO RetroArch está aberto: se você abrir outro jogo por dentro dele, ele pode trazer a lista antiga de volta.	\n\nRetroArch is open: if you open another game from inside it, it may bring the old list back.
+Não consegui gravar a lista de recentes.	Could not write the recent games list.
+Pasta de jogos	Games folder
+Jogar	Play
+Core:	Core:
+Pasta de jogos: %1 (muda em Opções)	Games folder: %1 (change it in Options)
+Fechar “%1” para abrir o outro jogo?\nO ponto em que você está fica no save automático.	Close “%1” to open the other game?\nYour current progress is kept in the auto save.
+O RetroArch não fechou. Feche pela janela dele e tente de novo.	RetroArch did not close. Close it from its own window and try again.
+Abrindo %1…	Opening %1…
+Salvar neste slot	Save to this slot
+Carregar este slot	Load this slot
+Apagar	Delete
+Apaga o save escolhido (também o automático).	Deletes the selected save (the auto save too).
+Apagar todos os saves…	Delete all saves…
+Apaga todos os saves deste jogo neste núcleo: os slots e o automático.	Deletes every save of this game in this core: the slots and the auto save.
+Gravar por cima do slot %1?	Overwrite slot %1?
+Salvo no slot %1; agora é o slot atual do RetroArch.	Saved to slot %1; it is now RetroArch's current slot.
+Salvo no slot %1, mas não consegui conferir o slot atual do RetroArch.	Saved to slot %1, but could not check RetroArch's current slot.
+O RetroArch não respondeu; o save não foi feito.	RetroArch did not respond; nothing was saved.
+Slot %1 carregado; agora é o slot atual do RetroArch.	Slot %1 loaded; it is now RetroArch's current slot.
+Slot %1 carregado, mas não consegui conferir o slot atual do RetroArch.	Slot %1 loaded, but could not check RetroArch's current slot.
+\n\nO jogo está aberto: ao fechar, o RetroArch grava um save automático novo. Para começar do zero, feche o jogo e apague depois.	\n\nThe game is open: when it closes, RetroArch writes a new auto save. To start from scratch, close the game and delete afterwards.
+Apagar o save automático? O jogo vai abrir do começo.	Delete the auto save? The game will start from the beginning.
+Apagar o save do slot %1?	Delete the save in slot %1?
+Este jogo não tem saves.	This game has no saves.
+Apagar todos os %n save(s) deste jogo (slots e automático)? Não dá para desfazer.	Delete all %n save(s) of this game (slots and auto save)? This cannot be undone.
+Nenhum jogo aberto nem no histórico.	No game open and none in the history.
+<b>%1</b> (%2)	<b>%1</b> (%2)
+<b>%1</b> (%2) — o jogo não está aberto: “Carregar” abre o jogo e carrega o slot.	<b>%1</b> (%2) — the game is not open: “Load” opens the game and loads the slot.
+Slot %1	Slot %1
+vazio	empty
+Procurar (ex.: crt, scanline, xbr)…	Search (e.g. crt, scanline, xbr)…
+Usar este shader	Use this shader
+Favoritar	Favorite
+O shader muda na hora, se houver jogo aberto, e fica valendo para todos os jogos.	The shader changes right away if a game is open, and applies to every game.
+Shaders	Shaders
+Usar este filtro	Use this filter
+Filtros de vídeo (CPU) só mudam quando o jogo é aberto de novo.	Video filters (CPU) only change when the game is opened again.
+Filtros de vídeo	Video filters
+Shader: %1	Shader: %1
+Reabrir o jogo agora para usar o filtro?\nO ponto em que você está fica no save automático.	Reopen the game now to use the filter?\nYour current progress is kept in the auto save.
+Atual: <b>%1</b> (em negrito na lista)	Current: <b>%1</b> (in bold in the list)
+nenhum	none
+<br>Também há um filtro de vídeo ligado: <b>%1</b> (aba “Filtros de vídeo”; muda ao reabrir o jogo).	<br>A video filter is also on: <b>%1</b> (“Video filters” tab; changes when the game is reopened).
+★ Favoritos	★ Favorites
+Nenhum (imagem pura)	None (raw image)
+(nenhum — escolha um shader e clique em Favoritar)	(none — choose a shader and click Favorite)
+Tirar dos favoritos	Remove from favorites
+Nenhum	None
+Escolher…	Choose…
+Aplicar	Apply
+A pasta “%1” não existe.	The folder “%1” does not exist.
+Pasta de jogos: %1	Games folder: %1
+RetroArch	RetroArch
+Flatpak (org.libretro.RetroArch)%1	Flatpak (org.libretro.RetroArch)%1
+ — não instalado	 — not installed
+Do sistema, ex.: o do Debian (comando retroarch)%1	System, e.g. Debian's (retroarch command)%1
+Aplicar e reabrir o menu	Apply and reopen the menu
+A pasta de configurações é a que tem o retroarch.cfg; em branco = a padrão da versão. O menu abre o RetroArch com essa configuração (--config). O do Debian só tem os cores empacotados pelo Debian (Genesis Plus GX sim; PicoDrive, BlastEm, Flycast, Yabause não) e não baixa cores.	The settings folder is the one with retroarch.cfg; blank = the version's default. The menu opens RetroArch with this configuration (--config). Debian's RetroArch only has the cores packaged by Debian (Genesis Plus GX yes; PicoDrive, BlastEm, Flycast, Yabause no) and does not download cores.
+Versão:	Version:
+Configurações:	Settings:
+Pasta de configurações do RetroArch	RetroArch settings folder
+Não há retroarch.cfg em %1. Usar assim mesmo?\nO RetroArch cria um ao sair.	There is no retroarch.cfg in %1. Use it anyway?\nRetroArch creates one when it quits.
+Atalho global para abrir/fechar este menu	Global shortcut to open/close this menu
+Definir	Set
+Remover	Remove
+Ajustes guardados pelo menu	Settings stored by the menu
+Controles e filtros escolhidos aqui ficam em <code>%1</code>, que vale sempre que o jogo é aberto pelo menu (e passam para o retroarch.cfg quando o RetroArch está fechado). Se você preferir o que configurar dentro do próprio RetroArch, esqueça-os.	Controls and filters chosen here are kept in <code>%1</code>, which applies whenever the game is opened from the menu (and they go into retroarch.cfg when RetroArch is closed). If you prefer what you set up inside RetroArch itself, forget them.
+Esquecer os ajustes do menu	Forget the menu's settings
+Esquecer controles e filtros guardados pelo menu?	Forget the controls and filters stored by the menu?
+Menu do RetroArch %1 — usa os comandos de rede do RetroArch (UDP 127.0.0.1:55355).<br>Configuração: <code>%2</code>	RetroArch Menu %1 — uses RetroArch's network commands (UDP 127.0.0.1:55355).<br>Settings: <code>%2</code>
+Abre o menu, ou fecha se já estiver aberto.	Opens the menu, or closes it if it is already open.
+Define o atalho global do --alternar (ex.: \"Meta+Alt+R\"; \"\" remove).	Sets the global shortcut for --toggle (e.g. \"Meta+Alt+R\"; \"\" removes it).
+teclas	keys
+Atalho definido.	Shortcut set.
+São Paulo (Brasil)	São Paulo (Brazil)
+Nova York (EUA)	New York (USA)
+Madri (Espanha)	Madrid (Spain)
+Cingapura	Singapore
+Outro (endereço ao lado)	Other (address beside)
+Outro jogo…	Other game…
+Jogo:	Game:
+Núcleo:	Core:
+Escolher o jogo	Choose the game
+Salas públicas (internet)	Public rooms (internet)
+Hospedar (internet)	Host (internet)
+Rede local (LAN)	Local network (LAN)
+O RetroArch aberto agora está numa partida de netplay: ela continua até você fechar o jogo.	The RetroArch open now is in a netplay session: it goes on until you close the game.
+Netplay ligado (clique para desligar)	Netplay on (click to turn off)
+Netplay desligado (clique para ligar)	Netplay off (click to turn on)
+O menu pode buscar salas, hospedar e entrar em partidas.	The menu can look for rooms, host and join sessions.
+Desligado, o menu não busca salas, não hospeda, não entra em partidas e não procura na rede. O RetroArch só abre a porta do netplay quando hospeda.	When off, the menu does not look for rooms, host, join sessions or search the network. RetroArch only opens the netplay port when hosting.
+Ajustes do netplay (valem para hospedar e para entrar)	Netplay settings (for hosting and joining)
+como os outros veem você	how others see you
+vazia = sem senha	empty = no password
+Anunciar minha sala na lista pública	Announce my room in the public list
+Usar servidor de retransmissão (relay)	Use a relay server
+Os outros entram pelo servidor do libretro: não precisa abrir porta no roteador.\nEscolha o servidor mais perto de quem vai jogar.	Others join through the libretro server: no need to open a port on the router.\nChoose the server closest to the players.
+endereço do servidor	server address
+Abrir a porta no roteador sozinho (UPnP)	Open the port on the router automatically (UPnP)
+Apelido:	Nickname:
+Porta:	Port:
+Jogadores no máximo:	Maximum players:
+Senha para jogar:	Password to play:
+Senha para assistir:	Password to spectate:
+Não achei um endereço de rede local neste computador.	Could not find a local network address on this computer.
+Na rede local, os outros entram pelo endereço <b>%1</b>, porta <b>%2</b> (ou acham a partida sozinhos na aba “Rede local”).	On the local network, others join at address <b>%1</b>, port <b>%2</b> (or find the session themselves in the “Local network” tab).
+Os outros acham a partida em “Procurar partidas na rede” ou entram pelo endereço <b>%1</b>, porta <b>%2</b>. Se o firewall deste PC barrar, libere a porta: <tt>sudo ufw allow %2</tt>.	Others find the session with “Search for sessions on the network” or join at address <b>%1</b>, port <b>%2</b>. If this PC's firewall blocks it, open the port: <tt>sudo ufw allow %2</tt>.
+Atualizar a lista (F5)	Refresh the list (F5)
+Procurar jogo, jogador ou núcleo…	Search game, player or core…
+Só salas em que dá para entrar	Only rooms I can join
+Só jogos que eu tenho	Only games I have
+Jogador	Player
+País	Country
+Núcleo	Core
+Senha	Password
+Conexão	Connection
+Entrar na sala (Enter)	Join the room (Enter)
+Para entrar é preciso ter o mesmo jogo (a mesma ROM) e o mesmo núcleo de quem hospeda; o menu procura o jogo nos recentes e na pasta de jogos. Versões diferentes do RetroArch ou do núcleo podem não sincronizar.	To join you need the same game (the same ROM) and the same core as the host; the menu looks for the game in the recent list and in the games folder. Different RetroArch or core versions may not stay in sync.
+Buscando as salas em lobby.libretro.com…	Fetching rooms from lobby.libretro.com…
+Não consegui buscar as salas: %1	Could not fetch the rooms: %1
+o servidor não respondeu	the server did not respond
+CRC %1	CRC %1
+%1 (não instalado)	%1 (not installed)
+sim	yes
+relay	relay
+direta	direct
+pode falhar	may fail
+%1 de %2 salas.	%1 of %2 rooms.
+A sala de %1 (%2) já fechou.	%1's room (%2) has already closed.
+O núcleo “%1” não está instalado. Instale-o na página Núcleos.	The core “%1” is not installed. Install it on the Cores page.
+Não achei “%1” nos recentes nem na pasta de jogos.\nEscolher o arquivo do jogo?	Could not find “%1” in the recent list or in the games folder.\nChoose the game file?
+Arquivo de “%1”	File for “%1”
+Essa sala não aceita conexão direta (a porta de quem hospeda está fechada). Tentar mesmo assim?	This room does not accept direct connections (the host's port is closed). Try anyway?
+Senha da sala de %1:	Password for %1's room:
+Jogo que já está aberto	Game already open
+Hospedar o jogo aberto	Host the open game
+Começa a hospedar sem fechar o jogo (de novo, para de hospedar).	Starts hosting without closing the game (again: stops hosting).
+Abrir um jogo já hospedando	Open a game already hosting
+Abrir e hospedar	Open and host
+<b>Pela internet:</b> marque “Anunciar minha sala na lista pública” para a sala aparecer em “Salas públicas”. Com o relay ligado ninguém precisa abrir porta; sem ele, a porta (%1 por padrão) tem de estar aberta no roteador (o UPnP tenta abrir sozinho).<br><b>Só na rede local:</b> use a aba “Rede local (LAN)”, que hospeda sem anunciar na internet.	<b>Over the internet:</b> tick “Announce my room in the public list” for the room to show up in “Public rooms”. With the relay on nobody needs to open a port; without it, the port (%1 by default) must be open on the router (UPnP tries to open it automatically).<br><b>Local network only:</b> use the “Local network (LAN)” tab, which hosts without announcing on the internet.
+Escolha o jogo e o núcleo.	Choose the game and the core.
+Não há jogo aberto no RetroArch. Use “Abrir e hospedar”.	No game is open in RetroArch. Use “Open and host”.
+Pedi ao RetroArch para começar (ou parar) de hospedar. A mensagem aparece na tela do jogo.\nOs ajustes acima valem; se mudou algum agora, ele só vale depois de reabrir o jogo.	RetroArch was asked to start (or stop) hosting. The message shows up on the game screen.\nThe settings above apply; if you changed one just now, it only applies after reopening the game.
+Não consegui gravar %1.	Could not write %1.
+Hospedar para quem está nesta rede	Host for people on this network
+Hospedar na rede local	Host on the local network
+Abre o jogo hospedando sem anunciar na lista pública, sem relay e sem UPnP: só quem está na sua rede encontra a partida.	Opens the game hosting without announcing in the public list, without relay and without UPnP: only people on your network find the session.
+Entrar numa partida desta rede	Join a session on this network
+Procurar partidas na rede (F5)	Search for sessions on the network (F5)
+endereço de quem hospeda, ex.: 192.168.0.10	host address, e.g. 192.168.0.10
+Entrar em:	Join at:
+Entrar na partida (Enter)	Join the session (Enter)
+Procurando…	Searching…
+Nenhuma partida achada. Quem hospeda tem de estar com o jogo aberto e hospedando; se não aparecer, digite o endereço abaixo.	No session found. The host must have the game open and be hosting; if it does not show up, type the address below.
+%n partida(s) achada(s).	%n session(s) found.
+%1 — %2 (%3)   %4:%5%6	%1 — %2 (%3)   %4:%5%6
+sem apelido	no nickname
+   com senha	   with password
+Escolha uma partida achada ou digite o endereço de quem hospeda.	Choose a session found or type the host's address.
+Escolha o mesmo jogo e o mesmo núcleo de quem hospeda.	Choose the same game and the same core as the host.
+Senha da partida:	Session password:
+Procurar (ex.: snes, psx, mega drive, dreamcast)…	Search (e.g. snes, psx, mega drive, dreamcast)…
+Só os instalados	Installed only
+Recarregar lista	Reload list
+Sistema	System
+Situação	Status
+No servidor	On the server
+Instalar	Install
+Atualizar todos os instalados	Update all installed
+Baixando a lista de núcleos do libretro…	Downloading the libretro core list…
+Não consegui baixar a lista de núcleos: %1	Could not download the core list: %1
+Atualização disponível	Update available
+Instalado	Installed
+não está lá	not there
+%1 núcleos no servidor, %2 instalados, %3 com atualização. Pasta: %4	%1 cores on the server, %2 installed, %3 with updates. Folder: %4
+Atualizar	Update
+Reinstalar	Reinstall
+A pasta de núcleos (%1) não pode ser alterada por aqui. No RetroArch do sistema (Debian), os núcleos vêm do apt (pacotes libretro-*).	The cores folder (%1) cannot be changed from here. With the system RetroArch (Debian), cores come from apt (libretro-* packages).
+Baixando %1… %2%	Downloading %1… %2%
+não consegui gravar em %1	could not write to %1
+o arquivo baixado não abriu (unzip)	the downloaded file did not open (unzip)
+não consegui pôr o núcleo em %1	could not put the core in %1
+Falhou ao instalar %1: %2	Failed to install %1: %2
+Remover “%1”?\nSaves e estados feitos com ele continuam guardados.	Remove “%1”?\nSaves and states made with it are kept.
+Não consegui remover %1.	Could not remove %1.
+Atira onde o mouse está apontando.	Shoots where the mouse is pointing.
+Atira fora da tela, que é como se recarrega nos jogos de pistola (Virtua Cop, Die Hard Arcade…).	Shoots off-screen, which is how you reload in light gun games (Virtua Cop, Die Hard Arcade…).
+O botão Start que fica na pistola.	The Start button on the gun.
+Botão esquerdo	Left button
+Botão direito	Right button
+Botão do meio	Middle button
+Botão lateral (voltar)	Side button (back)
+Botão lateral (avançar)	Side button (forward)
+Roda para cima	Wheel up
+Roda para baixo	Wheel down
+Roda para a esquerda	Wheel left
+Roda para a direita	Wheel right
+Stunner (EUA)	Stunner (USA)
+Virtua Gun (Japão)	Virtua Gun (Japan)
+Clique aqui com o botão do mouse para <b>%1</b>…<br><br>(ou gire a roda)	Click here with the mouse button for <b>%1</b>…<br><br>(or turn the wheel)
+Jogos de pistola do Saturn (Virtua Cop, Virtua Cop 2, Die Hard Arcade, House of the Dead…) com o <b>mouse</b> como pistola do jogador 1, no núcleo <b>Beetle Saturn</b> (o Yabause não tem pistola). A pistola é ligada jogo a jogo: os outros jogos continuam com o controle.	Saturn light gun games (Virtua Cop, Virtua Cop 2, Die Hard Arcade, House of the Dead…) with the <b>mouse</b> as player 1's gun, in the <b>Beetle Saturn</b> core (Yabause has no light gun). The gun is turned on game by game: other games keep using the controller.
+Jogos com a pistola ligada	Games with the light gun on
+Tipo de pistola:	Gun type:
+As duas funcionam igual no emulador. Use a Virtua Gun em jogos japoneses e a Stunner em jogos americanos e europeus; se um jogo não reconhecer a pistola, troque.	Both work the same in the emulator. Use the Virtua Gun for Japanese games and the Stunner for American and European games; if a game does not recognize the gun, switch.
+Ligar no jogo aberto	Turn on in the open game
+Liga a pistola no jogo de Saturn aberto agora no RetroArch.	Turns the gun on in the Saturn game open now in RetroArch.
+Ligar em outro jogo…	Turn on in another game…
+Escolha o arquivo do jogo (.cue, .chd…).	Choose the game file (.cue, .chd…).
+Trocar o tipo	Change the type
+Passa o jogo escolhido na lista para o tipo de pistola selecionado acima.	Switches the game selected in the list to the gun type selected above.
+Desligar	Turn off
+O jogo escolhido na lista volta a usar o controle.	The game selected in the list goes back to using the controller.
+Botões da pistola (jogador 1, valem em todos os jogos com pistola)	Gun buttons (player 1, apply to every game with the gun)
+Mouse	Mouse
+A mira segue o mouse. Clique duas vezes (ou Enter) numa célula para trocar. Em janela, um tiro com o mouse fora da janela também recarrega; em tela cheia fica mais fácil mirar.	The crosshair follows the mouse. Double-click (or Enter) a cell to change it. In a window, a shot with the mouse outside the window also reloads; fullscreen makes aiming easier.
+Mira na tela	On-screen crosshair
+Cruz	Cross
+Ponto	Dot
+Sem mira	No crosshair
+Vermelha	Red
+Azul	Blue
+Verde	Green
+Laranja	Orange
+Amarela	Yellow
+Ciano	Cyan
+Rosa	Pink
+Roxa	Purple
+Preta	Black
+Branca	White
+Desenho:	Shape:
+Cor:	Color:
+Pistola	Light gun
+%1 — %2	%1 — %2
+O núcleo Beetle Saturn não está instalado: instale-o na página Núcleos.	The Beetle Saturn core is not installed: install it on the Cores page.
+Os jogos desta pasta passam a abrir no Beetle Saturn pelo menu.	Games in this folder will now open in Beetle Saturn from the menu.
+Este jogo abria no %1; os jogos desta pasta passam a abrir no Beetle Saturn pelo menu.	This game used to open in %1; games in this folder will now open in Beetle Saturn from the menu.
+Vale na próxima vez que o jogo for aberto: feche e abra o jogo de novo.	Takes effect the next time the game is opened: close the game and open it again.
+Vale na próxima vez que o jogo for aberto.	Takes effect the next time the game is opened.
+Pistola %1 ligada em “%2”.\n\n%3	%1 gun turned on in “%2”.\n\n%3
+Nenhum jogo aberto no RetroArch. Abra o jogo ou use “Ligar em outro jogo…”.	No game open in RetroArch. Open the game or use “Turn on in another game…”.
+O jogo aberto (“%1”, no %2) não é de Saturn.	The open game (“%1”, in %2) is not a Saturn game.
+Jogo de Saturn com pistola	Saturn game with light gun
+Jogos de Saturn (*.cue *.chd *.ccd *.toc *.m3u);;Todos (*)	Saturn games (*.cue *.chd *.ccd *.toc *.m3u);;All (*)
+Desligar a pistola em “%1”? O jogo volta a usar o controle.	Turn off the gun in “%1”? The game goes back to using the controller.
+Pistola: %1	Light gun: %1
+Não consegui apagar %1.	Could not delete %1.
+Não consegui ler %1.	Could not read %1.
+Já existe um perfil com esse nome.	A profile with this name already exists.
+Não consegui renomear %1.	Could not rename %1.
+Menu externo para o RetroArch: jogos, saves, filtros, controles, núcleos e netplay.	External menu for RetroArch: games, saves, filters, controls, cores and netplay.

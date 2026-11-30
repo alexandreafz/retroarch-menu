@@ -3,7 +3,9 @@
 //   retroarch-menu                 abre o menu (se já houver um aberto, ele é trocado por este)
 //   retroarch-menu --alternar      abre o menu, ou fecha se já estiver aberto (para o atalho global)
 //   retroarch-menu --atalho TECLAS define o atalho global do --alternar (ex.: "Meta+Alt+R"; "" remove)
+//   (em inglês: --toggle e --shortcut)
 
+#include "traducao.h"
 #include "atalho.h"
 #include "janela.h"
 
@@ -24,15 +26,22 @@ int main(int argc, char *argv[]) {
     QApplication::setDesktopFileName(QStringLiteral("io.github.alexandreafz.retroarchmenu"));
 
     QCommandLineParser p;
+    p.setApplicationDescription(T("Menu externo para o RetroArch: jogos, saves, filtros, controles, núcleos e netplay."));
+    // cada opção vale em português e em inglês; a ajuda mostra primeiro a do idioma da interface
+    auto nomes = [](const char *pt, const char *en) {
+        return Traducao::ingles() ? QStringList{QString::fromLatin1(en), QString::fromLatin1(pt)}
+                                  : QStringList{QString::fromLatin1(pt), QString::fromLatin1(en)};
+    };
     p.addHelpOption();
     p.addVersionOption();
-    p.addOption({QStringLiteral("alternar"), QStringLiteral("Abre o menu, ou fecha se já estiver aberto.")});
-    p.addOption({QStringLiteral("atalho"), QStringLiteral("Define o atalho global do --alternar."), QStringLiteral("teclas")});
+    p.addOption({nomes("alternar", "toggle"), T("Abre o menu, ou fecha se já estiver aberto.")});
+    p.addOption({nomes("atalho", "shortcut"), T("Define o atalho global do --alternar (ex.: \"Meta+Alt+R\"; \"\" remove)."),
+                 T("teclas")});
     p.process(app);
 
     if (p.isSet(QStringLiteral("atalho"))) {
         const QString erro = Atalho::definir(QKeySequence(p.value(QStringLiteral("atalho"))));
-        QTextStream(erro.isEmpty() ? stdout : stderr) << (erro.isEmpty() ? QStringLiteral("Atalho definido.") : erro) << '\n';
+        QTextStream(erro.isEmpty() ? stdout : stderr) << (erro.isEmpty() ? T("Atalho definido.") : erro) << '\n';
         return erro.isEmpty() ? 0 : 1;
     }
 

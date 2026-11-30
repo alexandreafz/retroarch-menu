@@ -1,3 +1,4 @@
+#include "traducao.h"
 #include "controles.h"
 #include "esquemas.h"
 #include "pistola.h"
@@ -199,15 +200,15 @@ void LeitorControles::ler(Disp *d) {
 DialogoCaptura::DialogoCaptura(bool controle, const QString &acao, QWidget *pai) : QDialog(pai), m_controle(controle) {
     setWindowTitle(acao);
     auto *lay = new QVBoxLayout(this);
-    auto *titulo = new QLabel(controle ? tr("Aperte o botão do controle para <b>%1</b>…").arg(acao.toHtmlEscaped())
-                                       : tr("Aperte a tecla para <b>%1</b>…").arg(acao.toHtmlEscaped()));
+    auto *titulo = new QLabel(controle ? T("Aperte o botão do controle para <b>%1</b>…").arg(acao.toHtmlEscaped())
+                                       : T("Aperte a tecla para <b>%1</b>…").arg(acao.toHtmlEscaped()));
     m_aviso = new QLabel;
     m_aviso->setWordWrap(true);
     lay->addWidget(titulo);
     lay->addWidget(m_aviso);
 
     auto *botoes = new QDialogButtonBox;
-    auto *limpar = botoes->addButton(tr("Limpar"), QDialogButtonBox::ResetRole);
+    auto *limpar = botoes->addButton(T("Limpar"), QDialogButtonBox::ResetRole);
     auto *cancelar = botoes->addButton(QDialogButtonBox::Cancel);
     // Os botões não pegam o foco: Espaço/Enter têm de chegar aqui como teclas.
     limpar->setFocusPolicy(Qt::NoFocus);
@@ -219,9 +220,9 @@ DialogoCaptura::DialogoCaptura(bool controle, const QString &acao, QWidget *pai)
     if (controle) {
         auto *leitor = new LeitorControles(this);
         if (leitor->quantos() == 0)
-            m_aviso->setText(tr("Nenhum controle encontrado. Ligue o controle e abra esta janela de novo."));
+            m_aviso->setText(T("Nenhum controle encontrado. Ligue o controle e abra esta janela de novo."));
         else
-            m_aviso->setText(tr("Controles: %1").arg(leitor->nomes().join(QStringLiteral(", "))));
+            m_aviso->setText(T("Controles: %1").arg(leitor->nomes().join(QStringLiteral(", "))));
         // Gatilhos mandam um botão e um eixo ao mesmo tempo: junta o que chegar no primeiro 0,3 s.
         auto *espera = new QTimer(this);
         espera->setSingleShot(true);
@@ -236,7 +237,7 @@ DialogoCaptura::DialogoCaptura(bool controle, const QString &acao, QWidget *pai)
             if (!espera->isActive()) espera->start(300);
         });
     } else {
-        m_aviso->setText(tr("Esc cancela."));
+        m_aviso->setText(T("Esc cancela."));
     }
     setFocusPolicy(Qt::StrongFocus);
     setFocus();
@@ -254,7 +255,7 @@ void DialogoCaptura::keyPressEvent(QKeyEvent *e) {
     }
     const QString nome = nomeTeclaRetroArch(int(e->nativeScanCode()) - 8);
     if (nome.isEmpty()) {
-        m_aviso->setText(tr("Essa tecla o RetroArch não reconhece. Escolha outra."));
+        m_aviso->setText(T("Essa tecla o RetroArch não reconhece. Escolha outra."));
         return;
     }
     m_tipo = QStringLiteral("key");
@@ -272,33 +273,33 @@ struct Acao {
 };
 
 const QList<Acao> JOGADOR = {
-    {"b", "B"}, {"a", "A"}, {"y", "Y"}, {"x", "X"}, {"select", "Select"}, {"start", "Start"},
-    {"up", "Cima"}, {"down", "Baixo"}, {"left", "Esquerda"}, {"right", "Direita"},
-    {"l", "L"}, {"r", "R"}, {"l2", "L2"}, {"r2", "R2"}, {"l3", "L3"}, {"r3", "R3"},
-    {"l_x_minus", "Analógico esquerdo ←"}, {"l_x_plus", "Analógico esquerdo →"},
-    {"l_y_minus", "Analógico esquerdo ↑"}, {"l_y_plus", "Analógico esquerdo ↓"},
-    {"r_x_minus", "Analógico direito ←"}, {"r_x_plus", "Analógico direito →"},
-    {"r_y_minus", "Analógico direito ↑"}, {"r_y_plus", "Analógico direito ↓"},
+    {"b", N_("B")}, {"a", N_("A")}, {"y", N_("Y")}, {"x", N_("X")}, {"select", N_("Select")}, {"start", N_("Start")},
+    {"up", N_("Cima")}, {"down", N_("Baixo")}, {"left", N_("Esquerda")}, {"right", N_("Direita")},
+    {"l", N_("L")}, {"r", N_("R")}, {"l2", N_("L2")}, {"r2", N_("R2")}, {"l3", N_("L3")}, {"r3", N_("R3")},
+    {"l_x_minus", N_("Analógico esquerdo ←")}, {"l_x_plus", N_("Analógico esquerdo →")},
+    {"l_y_minus", N_("Analógico esquerdo ↑")}, {"l_y_plus", N_("Analógico esquerdo ↓")},
+    {"r_x_minus", N_("Analógico direito ←")}, {"r_x_plus", N_("Analógico direito →")},
+    {"r_y_minus", N_("Analógico direito ↑")}, {"r_y_plus", N_("Analógico direito ↓")},
 };
 
 const QList<Acao> ATALHOS = {
-    {"enable_hotkey", "Tecla de ativação dos atalhos"},
-    {"menu_toggle", "Menu do RetroArch"},
-    {"exit_emulator", "Sair do RetroArch"},
-    {"close_content", "Fechar o jogo"},
-    {"reset", "Reiniciar o jogo"},
-    {"save_state", "Salvar no slot atual"},
-    {"load_state", "Carregar do slot atual"},
-    {"state_slot_increase", "Próximo slot"},
-    {"state_slot_decrease", "Slot anterior"},
-    {"pause_toggle", "Pausa"},
-    {"hold_fast_forward", "Acelerar (segurar)"},
-    {"toggle_fullscreen", "Tela cheia"},
-    {"screenshot", "Captura de tela"},
+    {"enable_hotkey", N_("Tecla de ativação dos atalhos")},
+    {"menu_toggle", N_("Menu do RetroArch")},
+    {"exit_emulator", N_("Sair do RetroArch")},
+    {"close_content", N_("Fechar o jogo")},
+    {"reset", N_("Reiniciar o jogo")},
+    {"save_state", N_("Salvar no slot atual")},
+    {"load_state", N_("Carregar do slot atual")},
+    {"state_slot_increase", N_("Próximo slot")},
+    {"state_slot_decrease", N_("Slot anterior")},
+    {"pause_toggle", N_("Pausa")},
+    {"hold_fast_forward", N_("Acelerar (segurar)")},
+    {"toggle_fullscreen", N_("Tela cheia")},
+    {"screenshot", N_("Captura de tela")},
 };
 
 const QList<Acao> PISTOLA = {
-    {"gun_trigger", "Gatilho"}, {"gun_offscreen_shot", "Recarregar"}, {"gun_start", "Start"},
+    {"gun_trigger", N_("Gatilho")}, {"gun_offscreen_shot", N_("Recarregar")}, {"gun_start", N_("Start")},
 };
 
 bool vazio(const QString &v) { return v.isEmpty() || v == QLatin1String("nul"); }
@@ -308,13 +309,13 @@ QString rotuloDaChave(const QString &chave) {
     for (const Acao &a : JOGADOR)
         for (int j = 1; j <= 2; ++j)
             if (chave == QStringLiteral("input_player%1_").arg(j) + QLatin1String(a.id))
-                return QObject::tr("Jogador %1: %2").arg(j).arg(QObject::tr(a.rotulo));
+                return T("Jogador %1: %2").arg(j).arg(T(a.rotulo));
     for (const Acao &a : ATALHOS)
-        if (chave == QStringLiteral("input_") + QLatin1String(a.id)) return QObject::tr(a.rotulo);
+        if (chave == QStringLiteral("input_") + QLatin1String(a.id)) return T(a.rotulo);
     for (const Acao &a : PISTOLA)
         for (int j = 1; j <= 2; ++j)
             if (chave == QStringLiteral("input_player%1_").arg(j) + QLatin1String(a.id))
-                return QObject::tr("Jogador %1: pistola, %2").arg(j).arg(QObject::tr(a.rotulo).toLower());
+                return T("Jogador %1: pistola, %2").arg(j).arg(T(a.rotulo).toLower());
     return chave.mid(6);   // sem "input_"
 }
 
@@ -347,18 +348,18 @@ void gerenciarPerfis(QWidget *pai, const QString &titulo, const QString &explica
         coluna->addWidget(b);
         return b;
     };
-    auto *novo = bt(QObject::tr("Salvar como novo…"), QStringLiteral("document-save-as"));
-    auto *substituir = bt(QObject::tr("Substituir pelo atual"), QStringLiteral("document-save"));
-    auto *restaurar = bt(QObject::tr("Restaurar"), QStringLiteral("document-open"));
-    auto *renomear = bt(QObject::tr("Renomear…"), QStringLiteral("edit-rename"));
-    auto *excluir = bt(QObject::tr("Excluir…"), QStringLiteral("edit-delete"));
+    auto *novo = bt(T("Salvar como novo…"), QStringLiteral("document-save-as"));
+    auto *substituir = bt(T("Substituir pelo atual"), QStringLiteral("document-save"));
+    auto *restaurar = bt(T("Restaurar"), QStringLiteral("document-open"));
+    auto *renomear = bt(T("Renomear…"), QStringLiteral("edit-rename"));
+    auto *excluir = bt(T("Excluir…"), QStringLiteral("edit-delete"));
     coluna->addStretch(1);
-    auto *fechar = bt(QObject::tr("Fechar"), QStringLiteral("window-close"));
+    auto *fechar = bt(T("Fechar"), QStringLiteral("window-close"));
     corpo->addLayout(coluna);
     lay->addLayout(corpo, 1);
-    novo->setToolTip(QObject::tr("Guarda o que está valendo agora com um nome novo."));
-    substituir->setToolTip(QObject::tr("Grava o que está valendo agora por cima do perfil escolhido."));
-    restaurar->setToolTip(QObject::tr("Volta a usar o perfil escolhido."));
+    novo->setToolTip(T("Guarda o que está valendo agora com um nome novo."));
+    substituir->setToolTip(T("Grava o que está valendo agora por cima do perfil escolhido."));
+    restaurar->setToolTip(T("Volta a usar o perfil escolhido."));
 
     const auto encher = [&](const QString &escolher) {
         lista->clear();
@@ -383,12 +384,12 @@ void gerenciarPerfis(QWidget *pai, const QString &titulo, const QString &explica
     QObject::connect(fechar, &QPushButton::clicked, &d, &QDialog::accept);
     QObject::connect(novo, &QPushButton::clicked, &d, [&] {
         bool ok = false;
-        const QString nome = QInputDialog::getText(&d, titulo, QObject::tr("Nome do novo perfil:"), QLineEdit::Normal,
+        const QString nome = QInputDialog::getText(&d, titulo, T("Nome do novo perfil:"), QLineEdit::Normal,
                                                    sugestao, &ok).trimmed();
         if (!ok || nome.isEmpty()) return;
         for (const auto &p : acoes.listar())
             if (p.first.compare(nome, Qt::CaseInsensitive) == 0) {
-                falhou(QObject::tr("Já existe um perfil “%1”. Escolha-o na lista e use “Substituir pelo atual”.").arg(p.first));
+                falhou(T("Já existe um perfil “%1”. Escolha-o na lista e use “Substituir pelo atual”.").arg(p.first));
                 return;
             }
         QString erro;
@@ -397,7 +398,7 @@ void gerenciarPerfis(QWidget *pai, const QString &titulo, const QString &explica
     });
     QObject::connect(substituir, &QPushButton::clicked, &d, [&] {
         const QString nome = atual();
-        if (QMessageBox::question(&d, titulo, QObject::tr("Gravar o que está valendo agora por cima do perfil “%1”?").arg(nome))
+        if (QMessageBox::question(&d, titulo, T("Gravar o que está valendo agora por cima do perfil “%1”?").arg(nome))
             != QMessageBox::Yes)
             return;
         QString erro;
@@ -409,12 +410,12 @@ void gerenciarPerfis(QWidget *pai, const QString &titulo, const QString &explica
         if (nome.isEmpty()) return;
         QString erro;
         if (!acoes.restaurar(nome, &erro)) return falhou(erro);
-        QMessageBox::information(&d, titulo, QObject::tr("Perfil “%1” restaurado. Vale na próxima vez que o jogo for aberto.").arg(nome));
+        QMessageBox::information(&d, titulo, T("Perfil “%1” restaurado. Vale na próxima vez que o jogo for aberto.").arg(nome));
     });
     QObject::connect(renomear, &QPushButton::clicked, &d, [&] {
         const QString nome = atual();
         bool ok = false;
-        const QString novoNome = QInputDialog::getText(&d, titulo, QObject::tr("Novo nome para “%1”:").arg(nome),
+        const QString novoNome = QInputDialog::getText(&d, titulo, T("Novo nome para “%1”:").arg(nome),
                                                        QLineEdit::Normal, nome, &ok).trimmed();
         if (!ok || novoNome.isEmpty() || novoNome == nome) return;
         QString erro;
@@ -423,7 +424,7 @@ void gerenciarPerfis(QWidget *pai, const QString &titulo, const QString &explica
     });
     QObject::connect(excluir, &QPushButton::clicked, &d, [&] {
         const QString nome = atual();
-        if (QMessageBox::question(&d, titulo, QObject::tr("Excluir o perfil “%1”?").arg(nome)) != QMessageBox::Yes) return;
+        if (QMessageBox::question(&d, titulo, T("Excluir o perfil “%1”?").arg(nome)) != QMessageBox::Yes) return;
         QString erro;
         if (!acoes.excluir(nome, &erro)) return falhou(erro);
         encher({});
@@ -443,11 +444,11 @@ QString textoControle(const QString &btn, const QString &eixo) {
                                                          {QStringLiteral("left"), QStringLiteral("←")},
                                                          {QStringLiteral("right"), QStringLiteral("→")}};
             static const QRegularExpression hat(QStringLiteral("^h\\d+([a-z]+)$"));
-            return QObject::tr("Direcional %1").arg(dir.value(hat.match(btn).captured(1), btn));
+            return T("Direcional %1").arg(dir.value(hat.match(btn).captured(1), btn));
         }
-        return QObject::tr("Botão %1").arg(btn);
+        return T("Botão %1").arg(btn);
     }
-    if (!vazio(eixo)) return QObject::tr("Eixo %1").arg(eixo);
+    if (!vazio(eixo)) return T("Eixo %1").arg(eixo);
     return {};
 }
 
@@ -463,28 +464,28 @@ PaginaControles::PaginaControles(QWidget *pai) : QWidget(pai) {
     auto *abas = new QTabWidget;
     externo->addWidget(abas);
     auto *atual = new QWidget;
-    abas->addTab(atual, tr("Configuração atual"));
+    abas->addTab(atual, T("Configuração atual"));
     auto *esquemas = new PaginaEsquemas;
-    abas->addTab(esquemas, tr("Esquemas dos consoles"));
+    abas->addTab(esquemas, T("Esquemas dos consoles"));
     connect(esquemas, &PaginaEsquemas::mudou, this, [this] {
         recarregar();
         emit teclasMudaram();
     });
-    abas->addTab(new PaginaPistola, tr("Pistola (Saturn)"));
+    abas->addTab(new PaginaPistola, T("Pistola (Saturn)"));
     auto *lay = new QVBoxLayout(atual);
     m_grupo = new QComboBox;
-    m_grupo->addItems({tr("Jogador 1"), tr("Jogador 2"), tr("Atalhos (teclas de função)")});
+    m_grupo->addItems({T("Jogador 1"), T("Jogador 2"), T("Atalhos (teclas de função)")});
     auto *topo = new QHBoxLayout;
     topo->addWidget(m_grupo);
     // Qual controle conectado é deste jogador (input_playerN_joypad_index; 0 = o primeiro).
-    m_rotuloControle = new QLabel(tr("Usa o:"));
+    m_rotuloControle = new QLabel(T("Usa o:"));
     m_qualControle = new QComboBox;
-    for (int i = 0; i < 8; ++i) m_qualControle->addItem(tr("Controle %1").arg(i + 1), i);
-    m_qualControle->setToolTip(tr("Ordem em que o RetroArch encontrou os controles: o primeiro ligado é o 1."));
+    for (int i = 0; i < 8; ++i) m_qualControle->addItem(T("Controle %1").arg(i + 1), i);
+    m_qualControle->setToolTip(T("Ordem em que o RetroArch encontrou os controles: o primeiro ligado é o 1."));
     topo->addWidget(m_rotuloControle);
     topo->addWidget(m_qualControle);
-    m_seisBotoes = new QCheckBox(tr("Mega Drive: controle de 6 botões"));
-    m_seisBotoes->setToolTip(tr("Genesis Plus GX e PicoDrive usam o controle de 6 botões (X, Y, Z e Mode) em todos os jogos.\n"
+    m_seisBotoes = new QCheckBox(T("Mega Drive: controle de 6 botões"));
+    m_seisBotoes->setToolTip(T("Genesis Plus GX e PicoDrive usam o controle de 6 botões (X, Y, Z e Mode) em todos os jogos.\n"
                                 "Desligado: o Genesis Plus GX só usa 6 botões nos jogos que declaram suporte; "
                                 "o PicoDrive usa 3 botões.\n"
                                 "Alguns jogos antigos de 3 botões funcionam mal com o de 6 (ex.: Ms. Pac-Man)."));
@@ -497,35 +498,35 @@ PaginaControles::PaginaControles(QWidget *pai) : QWidget(pai) {
     connect(m_seisBotoes, &QCheckBox::toggled, this, [this](bool ligado) {
         QString erro;
         if (!Ra::definirSeisBotoesMegaDrive(jogador(), ligado, &erro)) {
-            QMessageBox::warning(this, tr("Controle de 6 botões"), erro);
+            QMessageBox::warning(this, T("Controle de 6 botões"), erro);
             recarregar();
         } else if (Ra::processoAberto()) {
-            QMessageBox::information(this, tr("Controle de 6 botões"),
-                                     tr("Vale na próxima vez que o jogo for aberto. Se o jogo aberto agora é de Mega Drive, "
+            QMessageBox::information(this, T("Controle de 6 botões"),
+                                     T("Vale na próxima vez que o jogo for aberto. Se o jogo aberto agora é de Mega Drive, "
                                         "feche-o e marque de novo: ao fechar, o RetroArch regrava as opções e o "
                                         "remapeamento do núcleo com o que tinha antes."));
         }
     });
 
     m_tabela = new QTableWidget(0, 3);
-    m_tabela->setHorizontalHeaderLabels({tr("Ação"), tr("Teclado"), tr("Controle")});
+    m_tabela->setHorizontalHeaderLabels({T("Ação"), T("Teclado"), T("Controle")});
     m_tabela->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     m_tabela->verticalHeader()->hide();
     m_tabela->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_tabela->setSelectionMode(QAbstractItemView::SingleSelection);
     lay->addWidget(m_tabela, 1);
 
-    auto *nota = new QLabel(tr("Clique duas vezes (ou Enter) numa célula para trocar. "
+    auto *nota = new QLabel(T("Clique duas vezes (ou Enter) numa célula para trocar. "
                                "“Automático” = o RetroArch usa a configuração que já conhece do seu controle. "
                                "As mudanças valem na próxima vez que o jogo for aberto."));
     nota->setWordWrap(true);
     lay->addWidget(nota);
-    auto *controle = new QPushButton(QIcon::fromTheme(QStringLiteral("input-gaming")), tr("Controle…"));
-    controle->setToolTip(tr("Perfis salvos do controle: salvar a coluna Controle, restaurar, renomear e excluir."));
-    auto *teclado = new QPushButton(QIcon::fromTheme(QStringLiteral("input-keyboard")), tr("Teclado…"));
-    teclado->setToolTip(tr("Perfis salvos do teclado (jogadores 1 e 2 e atalhos): salvar, restaurar, renomear e excluir."));
+    auto *controle = new QPushButton(QIcon::fromTheme(QStringLiteral("input-gaming")), T("Controle…"));
+    controle->setToolTip(T("Perfis salvos do controle: salvar a coluna Controle, restaurar, renomear e excluir."));
+    auto *teclado = new QPushButton(QIcon::fromTheme(QStringLiteral("input-keyboard")), T("Teclado…"));
+    teclado->setToolTip(T("Perfis salvos do teclado (jogadores 1 e 2 e atalhos): salvar, restaurar, renomear e excluir."));
     auto *botoes = new QHBoxLayout;
-    botoes->addWidget(new QLabel(tr("Perfis salvos:")));
+    botoes->addWidget(new QLabel(T("Perfis salvos:")));
     botoes->addWidget(controle);
     botoes->addWidget(teclado);
     botoes->addStretch(1);
@@ -567,8 +568,8 @@ void PaginaControles::recarregar() {
         const QString chave = prefixo + QLatin1String(acoes[i].id);
         const QString tecla = Ra::valor(chave);
         QString controle = textoControle(Ra::valor(chave + QStringLiteral("_btn")), Ra::valor(chave + QStringLiteral("_axis")));
-        if (controle.isEmpty()) controle = jogador ? tr("Automático") : QStringLiteral("—");
-        auto *a = new QTableWidgetItem(tr(acoes[i].rotulo));
+        if (controle.isEmpty()) controle = jogador ? T("Automático") : QStringLiteral("—");
+        auto *a = new QTableWidgetItem(T(acoes[i].rotulo));
         a->setData(Qt::UserRole, chave);
         m_tabela->setItem(i, 0, a);
         m_tabela->setItem(i, 1, new QTableWidgetItem(vazio(tecla) ? QStringLiteral("—") : tecla));
@@ -591,8 +592,8 @@ void PaginaControles::editar(int linha, int coluna) {
             QStringList nomes;
             for (const QString &o : std::as_const(outros)) nomes << QStringLiteral("• ") + rotuloDaChave(o);
             if (!nomes.isEmpty()
-                && QMessageBox::question(this, tr("Tecla em uso"),
-                                         tr("A tecla “%1” já é usada em:\n%2\n\nUsar também aqui? As duas ações vão "
+                && QMessageBox::question(this, T("Tecla em uso"),
+                                         T("A tecla “%1” já é usada em:\n%2\n\nUsar também aqui? As duas ações vão "
                                             "acontecer juntas quando você apertar.")
                                              .arg(d.valor(), nomes.join(QLatin1Char('\n'))))
                        != QMessageBox::Yes)
@@ -605,8 +606,8 @@ void PaginaControles::editar(int linha, int coluna) {
             QStringList nomes;
             for (const QString &o : Ra::usosDoBotao(d.botao(), chave)) nomes << QStringLiteral("• ") + rotuloDaChave(o);
             if (!nomes.isEmpty()
-                && QMessageBox::question(this, tr("Botão em uso"),
-                                         tr("Esse botão do controle já é usado em:\n%1\n\nUsar também aqui? As duas ações vão "
+                && QMessageBox::question(this, T("Botão em uso"),
+                                         T("Esse botão do controle já é usado em:\n%1\n\nUsar também aqui? As duas ações vão "
                                             "acontecer juntas quando você apertar.").arg(nomes.join(QLatin1Char('\n'))))
                        != QMessageBox::Yes)
                 return;
@@ -623,7 +624,7 @@ bool PaginaControles::salvarControle(const QString &nome, QString *erro) {
     LeitorControles leitor;
     const QList<LeitorControles::Info> ligados = leitor.dispositivos();
     if (ligados.isEmpty()) {
-        *erro = tr("Nenhum controle ligado. Ligue o controle e tente de novo.");
+        *erro = T("Nenhum controle ligado. Ligue o controle e tente de novo.");
         return false;
     }
     int escolhido = 0;
@@ -631,9 +632,9 @@ bool PaginaControles::salvarControle(const QString &nome, QString *erro) {
         QStringList nomes;
         for (const auto &c : ligados) nomes << c.nome;
         bool ok = false;
-        const QString n = QInputDialog::getItem(this, tr("Perfil do controle"), tr("Controle:"), nomes, 0, false, &ok);
+        const QString n = QInputDialog::getItem(this, T("Perfil do controle"), T("Controle:"), nomes, 0, false, &ok);
         if (!ok) {
-            *erro = tr("Nenhum controle escolhido.");
+            *erro = T("Nenhum controle escolhido.");
             return false;
         }
         escolhido = int(nomes.indexOf(n));
@@ -693,10 +694,10 @@ void PaginaControles::perfisDoControle() {
     acoes.restaurar = [this](const QString &n, QString *e) { return aplicarControle(n, e); };
     acoes.renomear = [](const QString &a, const QString &b, QString *e) { return Ra::renomearPerfilControle(a, b, e); };
     acoes.excluir = [](const QString &n, QString *e) { return Ra::excluirPerfilControle(n, e); };
-    gerenciarPerfis(this, tr("Perfis do controle"),
-                    tr("Um perfil do controle guarda a coluna Controle do <b>Jogador %1</b> (o escolhido no alto da "
+    gerenciarPerfis(this, T("Perfis do controle"),
+                    T("Um perfil do controle guarda a coluna Controle do <b>Jogador %1</b> (o escolhido no alto da "
                        "página). Restaurar põe esses botões de volta para esse jogador. As teclas não mudam.").arg(j),
-                    tr("Novo perfil"), acoes);
+                    T("Novo perfil"), acoes);
 }
 
 void PaginaControles::perfisDoTeclado() {
@@ -715,8 +716,8 @@ void PaginaControles::perfisDoTeclado() {
     };
     acoes.renomear = [](const QString &a, const QString &b, QString *e) { return Ra::renomearPerfilTeclado(a, b, e); };
     acoes.excluir = [](const QString &n, QString *e) { return Ra::excluirPerfilTeclado(n, e); };
-    gerenciarPerfis(this, tr("Perfis do teclado"),
-                    tr("Um perfil do teclado guarda todas as teclas: jogadores 1 e 2 e os atalhos. "
+    gerenciarPerfis(this, T("Perfis do teclado"),
+                    T("Um perfil do teclado guarda todas as teclas: jogadores 1 e 2 e os atalhos. "
                        "Os botões do controle não mudam."),
-                    tr("Meu teclado"), acoes);
+                    T("Meu teclado"), acoes);
 }

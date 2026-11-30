@@ -1,3 +1,4 @@
+#include "traducao.h"
 #include "atalho.h"
 
 #include <QDBusInterface>
@@ -13,7 +14,7 @@ const QString ACAO = QStringLiteral("Alternar");
 
 /** {componente, ação, nome do componente, nome da ação}, como o KGlobalAccel espera. */
 QStringList idAcao() {
-    return {Atalho::ARQUIVO_DESKTOP, ACAO, QStringLiteral("Menu do RetroArch"), QStringLiteral("Abrir/fechar o menu")};
+    return {Atalho::ARQUIVO_DESKTOP, ACAO, T("Menu do RetroArch"), T("Abrir/fechar o menu")};
 }
 
 QDBusInterface servico() {
@@ -37,9 +38,9 @@ QKeySequence Atalho::atual() {
 
 QString Atalho::definir(const QKeySequence &teclas) {
     QDBusInterface s = servico();
-    if (!s.isValid()) return QStringLiteral("O serviço de atalhos do Plasma (kglobalaccel) não está disponível.");
+    if (!s.isValid()) return T("O serviço de atalhos do Plasma (kglobalaccel) não está disponível.");
     if (!desktopInstalado())
-        return QStringLiteral("O arquivo %1 não está instalado. "
+        return T("O arquivo %1 não está instalado. "
                               "Instale o pacote .deb do menu.").arg(ARQUIVO_DESKTOP);
     QList<int> keys;
     if (!teclas.isEmpty()) {
@@ -48,9 +49,9 @@ QString Atalho::definir(const QKeySequence &teclas) {
         if (livre.isValid() && !livre.value()) {
             QDBusReply<QStringList> dono = s.call(QStringLiteral("action"), k);
             QString quem = dono.isValid() && dono.value().size() >= 4
-                ? QStringLiteral("“%1” (%2)").arg(dono.value()[3], dono.value()[2])
-                : QStringLiteral("outra ação");
-            return QStringLiteral("%1 já é usado por %2.").arg(teclas.toString(QKeySequence::NativeText), quem);
+                ? T("“%1” (%2)").arg(dono.value()[3], dono.value()[2])
+                : T("outra ação");
+            return T("%1 já é usado por %2.").arg(teclas.toString(QKeySequence::NativeText), quem);
         }
         keys << k;
     }
@@ -58,6 +59,6 @@ QString Atalho::definir(const QKeySequence &teclas) {
     QDBusMessage r = s.call(QStringLiteral("setForeignShortcut"), idAcao(), QVariant::fromValue(keys));
     if (r.type() == QDBusMessage::ErrorMessage) return r.errorMessage();
     if (atual() != (teclas.isEmpty() ? QKeySequence() : QKeySequence(teclas[0])))
-        return QStringLiteral("O Plasma não aceitou o atalho.");
+        return T("O Plasma não aceitou o atalho.");
     return {};
 }

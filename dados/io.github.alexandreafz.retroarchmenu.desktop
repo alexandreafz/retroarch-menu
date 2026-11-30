@@ -1,17 +1,22 @@
 [Desktop Entry]
 Type=Application
-Name=Menu do RetroArch
-GenericName=Menu de emulação
-Comment=Carregar jogos, saves, filtros e controles do RetroArch
+Name=RetroArch Menu
+Name[pt_BR]=Menu do RetroArch
+GenericName=Emulation menu
+GenericName[pt_BR]=Menu de emulação
+Comment=Load games, saves, filters and controls for RetroArch
+Comment[pt_BR]=Carregar jogos, saves, filtros e controles do RetroArch
 Exec=retroarch-menu
 Icon=org.libretro.RetroArch
 Terminal=false
 Categories=Game;Emulator;Qt;
-Keywords=retroarch;emulador;jogos;save;shader;controle;
+Keywords=retroarch;emulator;games;save;shader;controller;
+Keywords[pt_BR]=retroarch;emulador;jogos;save;shader;controle;
 StartupNotify=true
 StartupWMClass=retroarch-menu
 Actions=Alternar;
 
 [Desktop Action Alternar]
-Name=Abrir/fechar o menu
+Name=Open/close the menu
+Name[pt_BR]=Abrir/fechar o menu
 Exec=retroarch-menu --alternar
