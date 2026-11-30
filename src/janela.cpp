@@ -9,6 +9,7 @@
 #include <QComboBox>
 #include <QDateTime>
 #include <QDirIterator>
+#include <QEventLoop>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFileSystemModel>
@@ -137,12 +138,34 @@ Janela::Janela(QWidget *pai) : QMainWindow(pai) {
     menu->setCurrentRow(m_status.temJogo() ? 0 : 1);
 }
 
+// Modo de captura (RETROARCH_MENU_CAPTURA=pasta): salva cada página (00.png, 01.png...) e cada aba
+// das páginas que têm abas (02-1.png, 02-2.png...). RETROARCH_MENU_CAPTURA_ESPERA = milissegundos
+// de espera antes de cada captura (padrão 0), para dar tempo de listas baixadas da rede aparecerem.
 void Janela::capturar(const QString &pasta) {
     QDir().mkpath(pasta);
+    const int espera = qEnvironmentVariableIntValue("RETROARCH_MENU_CAPTURA_ESPERA");
+    auto esperar = [espera] {
+        QApplication::processEvents();
+        if (espera <= 0) return;
+        QEventLoop loop;
+        QTimer::singleShot(espera, &loop, &QEventLoop::quit);
+        loop.exec();
+    };
     for (int i = 0; i < m_paginas->count(); ++i) {
         m_menu->setCurrentRow(i);
-        QApplication::processEvents();
+        esperar();
         grab().save(QStringLiteral("%1/%2.png").arg(pasta).arg(i, 2, 10, QLatin1Char('0')));
+        const auto abas = m_paginas->widget(i)->findChildren<QTabWidget *>();
+        for (QTabWidget *t : abas) {
+            const int atual = t->currentIndex();
+            for (int a = 0; a < t->count(); ++a) {
+                if (a == atual) continue;
+                t->setCurrentIndex(a);
+                esperar();
+                grab().save(QStringLiteral("%1/%2-%3.png").arg(pasta).arg(i, 2, 10, QLatin1Char('0')).arg(a));
+            }
+            t->setCurrentIndex(atual);
+        }
     }
 }
 

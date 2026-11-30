@@ -89,6 +89,21 @@ sudo cmake --install build
 
 The menu's preferences are kept in `~/.config/retroarch-menu/`.
 
+### 📸 Screenshots
+
+*Taken with Metal Slug open in RetroArch.*
+
+| | |
+|---|---|
+| **Game** — commands sent to RetroArch | **Load game** — recent games and the core for each one |
+| ![Game](docs/screenshots/en/game.png) | ![Load game](docs/screenshots/en/load-game.png) |
+| **Saves** — slots with thumbnail and date | **Filters** — shaders with favorites |
+| ![Saves](docs/screenshots/en/saves.png) | ![Filters](docs/screenshots/en/filters.png) |
+| **Controls** — keyboard and controller for each button | **Console layouts** — Mega Drive 6-button controller |
+| ![Controls](docs/screenshots/en/controls.png) | ![Console layouts](docs/screenshots/en/console-layouts.png) |
+| **Light gun (Saturn)** — mouse as the gun | **Cores** — install, update and remove |
+| ![Light gun](docs/screenshots/en/light-gun-saturn.png) | ![Cores](docs/screenshots/en/cores.png) |
+
 ### Ready-made keyboard and controller profiles
 
 The [`perfis/`](perfis) folder has profiles for the **Controls** page; the `.deb` also installs them
@@ -227,6 +242,21 @@ sudo cmake --install build
 - **Opções**: pasta de jogos, RetroArch do flatpak ou do sistema, pasta de configurações e atalho global.
 
 As preferências do menu ficam em `~/.config/retroarch-menu/`.
+
+### 📸 Capturas de tela
+
+*Feitas com o Metal Slug aberto no RetroArch.*
+
+| | |
+|---|---|
+| **Jogo** — comandos enviados ao RetroArch | **Carregar jogo** — jogos recentes e o núcleo de cada um |
+| ![Jogo](docs/screenshots/pt/jogo.png) | ![Carregar jogo](docs/screenshots/pt/carregar-jogo.png) |
+| **Saves** — slots com miniatura e data | **Filtros** — shaders com favoritos |
+| ![Saves](docs/screenshots/pt/saves.png) | ![Filtros](docs/screenshots/pt/filtros.png) |
+| **Controles** — teclado e controle de cada botão | **Esquemas dos consoles** — controle de 6 botões do Mega Drive |
+| ![Controles](docs/screenshots/pt/controles.png) | ![Esquemas dos consoles](docs/screenshots/pt/esquemas-dos-consoles.png) |
+| **Pistola (Saturn)** — o mouse como pistola | **Núcleos** — instalar, atualizar e remover |
+| ![Pistola](docs/screenshots/pt/pistola-saturn.png) | ![Núcleos](docs/screenshots/pt/nucleos.png) |
 
 ### Perfis prontos de teclado e de controle
 
