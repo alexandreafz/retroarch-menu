@@ -1166,6 +1166,12 @@ QWidget *Janela::criarPaginaOpcoes() {
                                  .arg(QStringLiteral(APP_VERSION), Ra::arquivoCfg().toHtmlEscaped()));
     sobre->setWordWrap(true);
     lay->addWidget(sobre);
+    const QString site = QStringLiteral("https://github.com/alexandreafz/retroarch-menu");
+    auto *autor = new QLabel(T("Autor: Alexandre Ferreira · Licença MIT<br>Página do projeto: %1")
+                                 .arg(QStringLiteral("<a href=\"%1\">%1</a>").arg(site)));
+    autor->setOpenExternalLinks(true);
+    autor->setTextInteractionFlags(Qt::TextBrowserInteraction);
+    lay->addWidget(autor);
     lay->addStretch(1);
     return w;
 }

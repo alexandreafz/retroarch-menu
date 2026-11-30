@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(retroarch-menu VERSION 1.21.0 LANGUAGES CXX)
+project(retroarch-menu VERSION 1.21.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
