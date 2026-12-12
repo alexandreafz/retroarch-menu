@@ -488,13 +488,13 @@ void Janela::mostrarGravacao() {
         break;
     case Gravacao::Iniciando:
         m_gravar->setText(T("Iniciando gravação…"));
-        m_gravar->setStyleSheet(QStringLiteral("color: #c62828;"));
+        m_gravar->setStyleSheet({});
         break;
     case Gravacao::Gravando: {
         const qint64 s = qMax<qint64>(0, (QDateTime::currentMSecsSinceEpoch() - m_gravacaoInicio) / 1000);
         m_gravar->setIcon(QIcon::fromTheme(QStringLiteral("media-playback-stop")));
         m_gravar->setText(textoComTecla(T("⏹ Parar gravação — %1").arg(QStringLiteral("%1:%2").arg(s / 60).arg(s % 60, 2, 10, QLatin1Char('0'))), chave));
-        m_gravar->setStyleSheet(QStringLiteral("color: white; background-color: #c62828; font-weight: bold;"));
+        m_gravar->setStyleSheet({});   // discreto: só o texto diz que vai parar
         break;
     }
     }
