@@ -219,7 +219,7 @@ sudo cmake --install build
 
 ### Páginas
 
-- **Jogo**: voltar ao jogo, reiniciar, tela cheia, captura de tela, menu do RetroArch, som, velocidade
+- **Jogo**: voltar ao jogo, reiniciar, tela cheia, captura de tela, gravar vídeo, menu do RetroArch, som, velocidade
   (acelerar, câmera lenta, pausa), troca de disco e outros.
 - **Carregar jogo**: recentes do RetroArch ou a pasta de jogos. O núcleo é escolhido pela extensão
   (também dentro de `.zip`) e lembrado por pasta.

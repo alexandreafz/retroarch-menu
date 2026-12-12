@@ -296,6 +296,7 @@ const QList<Acao> ATALHOS = {
     {"hold_fast_forward", N_("Acelerar (segurar)")},
     {"toggle_fullscreen", N_("Tela cheia")},
     {"screenshot", N_("Captura de tela")},
+    {"recording_toggle", N_("Gravar vídeo (liga/desliga)")},
 };
 
 const QList<Acao> PISTOLA = {
