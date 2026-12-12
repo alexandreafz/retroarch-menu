@@ -467,6 +467,13 @@ Já existe um perfil com esse nome.	A profile with this name already exists.
 Não consegui renomear %1.	Could not rename %1.
 Menu externo para o RetroArch: jogos, saves, filtros, controles, núcleos e netplay.	External menu for RetroArch: games, saves, filters, controls, cores and netplay.
 Autor: Alexandre Ferreira · Licença MIT<br>GitHub: %1<br>Página do projeto: %2	Author: Alexandre Ferreira · MIT License<br>GitHub: %1<br>Project page: %2
-Gravar vídeo / parar	Record video / stop
-Gravação de vídeo iniciada ou parada. Os vídeos ficam na pasta records do RetroArch.	Video recording started or stopped. Videos are saved in RetroArch's records folder.
 Gravar vídeo (liga/desliga)	Record video (on/off)
+Gravar vídeo	Record video
+⏺ Gravar vídeo	⏺ Record video
+Iniciando gravação…	Starting recording…
+⏹ Parar gravação — %1	⏹ Stop recording — %1
+Começando a gravar…	Starting to record…
+Gravação parada.	Recording stopped.
+Gravação parada. Vídeo salvo em %1	Recording stopped. Video saved to %1
+A gravação não começou: o RetroArch não conseguiu gravar o vídeo.	Recording did not start: RetroArch could not record the video.
+A gravação não começou: o RetroArch não conseguiu gravar o vídeo.\n\nConfira em Configurações → Gravação do RetroArch (por exemplo, a gravação pela GPU falha quando a janela tem largura ou altura ímpar).	Recording did not start: RetroArch could not record the video.\n\nCheck RetroArch's Settings → Recording (for example, GPU recording fails when the window has an odd width or height).

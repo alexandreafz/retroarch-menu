@@ -11,6 +11,7 @@
 #include <QDirIterator>
 #include <QEventLoop>
 #include <QFileDialog>
+#include <QDir>
 #include <QFileInfo>
 #include <QFileSystemModel>
 #include <QFormLayout>
@@ -133,6 +134,9 @@ Janela::Janela(QWidget *pai) : QMainWindow(pai) {
     auto *timer = new QTimer(this);
     connect(timer, &QTimer::timeout, this, &Janela::atualizarStatus);
     timer->start(2000);
+    auto *relogioGravacao = new QTimer(this);
+    connect(relogioGravacao, &QTimer::timeout, this, &Janela::acompanharGravacao);
+    relogioGravacao->start(1000);
     atualizarStatus();
     // Sem jogo aberto, a primeira coisa a fazer é escolher um.
     menu->setCurrentRow(m_status.temJogo() ? 0 : 1);
@@ -239,7 +243,8 @@ QWidget *Janela::criarPaginaJogo() {
     auto *fecharJogo = botao(T("Fechar o jogo"), QStringLiteral("media-playback-stop"));
     m_abrirRa = botao(T("Abrir o RetroArch sem jogo (sem tecla)"), QStringLiteral("org.libretro.RetroArch"));
     m_sairRa = botao(T("Sair do RetroArch"), QStringLiteral("application-exit"));
-    m_soComJogo = {captura, fecharJogo};
+    m_gravar = botao(T("Gravar vídeo"), QStringLiteral("media-record"));
+    m_soComJogo = {captura, fecharJogo, m_gravar};
     registrarTecla(captura, T("Captura de tela"), QStringLiteral("input_screenshot"));
     registrarTecla(fecharJogo, T("Fechar o jogo"), QStringLiteral("input_close_content"));
     registrarTecla(m_sairRa, T("Sair do RetroArch"), QStringLiteral("input_exit_emulator"));
@@ -267,9 +272,7 @@ QWidget *Janela::criarPaginaJogo() {
         comandoBotao(T("Tela cheia / janela"), QStringLiteral("view-fullscreen"), QStringLiteral("input_toggle_fullscreen"),
                      QStringLiteral("FULLSCREEN_TOGGLE"), T("Tela cheia / janela trocada.")),
         captura,
-        comandoBotao(T("Gravar vídeo / parar"), QStringLiteral("media-record"), QStringLiteral("input_recording_toggle"),
-                     QStringLiteral("RECORDING_TOGGLE"),
-                     T("Gravação de vídeo iniciada ou parada. Os vídeos ficam na pasta records do RetroArch.")),
+        m_gravar,
         comandoBotao(T("Menu do RetroArch"), QStringLiteral("application-menu"), QStringLiteral("input_menu_toggle"),
                      QStringLiteral("MENU_TOGGLE"), T("Menu do RetroArch aberto/fechado na janela dele.")),
         fecharJogo,
@@ -309,6 +312,7 @@ QWidget *Janela::criarPaginaJogo() {
     lay->addStretch(1);
 
     connect(voltar, &QPushButton::clicked, this, &QWidget::close);
+    connect(m_gravar, &QPushButton::clicked, this, &Janela::clicarGravar);
     connect(captura, &QPushButton::clicked, this, [this] {
         Ra::comando(QStringLiteral("SCREENSHOT"));
         m_barra->setText(T("Captura salva na pasta screenshots do RetroArch."));
@@ -392,6 +396,110 @@ bool podeAcionarNoMenu(const QString &ra) {
 }
 } // namespace
 
+QString Janela::textoComTecla(const QString &texto, const QString &chave) const {
+    const QString ra = Ra::valor(chave);
+    if (ra.isEmpty() || ra == QLatin1String("nul")) return T("%1 (sem tecla)").arg(texto);
+    const QKeySequence k = teclaQt(ra);
+    const QString nome = nomeDaTecla(ra, k);
+    const bool aciona = !k.isEmpty() && podeAcionarNoMenu(ra);
+    return aciona ? QStringLiteral("%1 (%2)").arg(texto, nome) : T("%1 (%2 no jogo)").arg(texto, nome);
+}
+
+// ---------------------------------------------------------------- gravação de vídeo
+
+QString Janela::pastaGravacoes() const {
+    const QString p = Ra::valor(QStringLiteral("recording_output_directory"));
+    return p.isEmpty() || p == QLatin1String("default") ? Ra::pastaConfig() + QStringLiteral("/records") : Ra::paraHost(p);
+}
+
+namespace {
+QFileInfoList videos(const QString &pasta) {
+    return QDir(pasta).entryInfoList({QStringLiteral("*.mkv"), QStringLiteral("*.webm"), QStringLiteral("*.mp4"),
+                                      QStringLiteral("*.gif"), QStringLiteral("*.apng")},
+                                     QDir::Files, QDir::Time);   // mais recente primeiro
+}
+} // namespace
+
+void Janela::clicarGravar() {
+    if (m_gravacao == Gravacao::Parada) {
+        m_gravacoesAntes.clear();
+        for (const QFileInfo &f : videos(pastaGravacoes())) m_gravacoesAntes << f.fileName();
+        Ra::comando(QStringLiteral("RECORDING_TOGGLE"));
+        m_gravacao = Gravacao::Iniciando;
+        m_gravacaoInicio = QDateTime::currentMSecsSinceEpoch();
+        m_barra->setText(T("Começando a gravar…"));
+    } else {
+        Ra::comando(QStringLiteral("RECORDING_TOGGLE"));
+        m_gravacao = Gravacao::Parada;
+        m_gravacaoUltima = m_gravacaoArquivo;
+        m_barra->setText(m_gravacaoArquivo.isEmpty() ? T("Gravação parada.")
+                                                     : T("Gravação parada. Vídeo salvo em %1").arg(m_gravacaoArquivo));
+    }
+    mostrarGravacao();
+}
+
+void Janela::acompanharGravacao() {
+    const Gravacao antes = m_gravacao;
+    const qint64 agora = QDateTime::currentMSecsSinceEpoch();
+    if (!m_status.temJogo()) {
+        m_gravacao = Gravacao::Parada;   // jogo fechado: o RetroArch termina o vídeo
+    } else if (m_gravacao == Gravacao::Iniciando) {
+        for (const QFileInfo &f : videos(pastaGravacoes()))
+            if (!m_gravacoesAntes.contains(f.fileName()) && f.size() > 0) {
+                m_gravacao = Gravacao::Gravando;
+                m_gravacaoArquivo = f.absoluteFilePath();
+                break;
+            }
+        if (m_gravacao == Gravacao::Iniciando && agora - m_gravacaoInicio > 12000) {   // o codificador guarda uns segundos antes de escrever
+            // O RetroArch não conseguiu gravar (fica um arquivo vazio): ele não está gravando, então o
+            // botão volta a “Gravar vídeo” e o próximo clique começa uma gravação, não para.
+            m_gravacao = Gravacao::Parada;
+            for (const QFileInfo &f : videos(pastaGravacoes()))
+                if (!m_gravacoesAntes.contains(f.fileName()) && f.size() == 0) QFile::remove(f.absoluteFilePath());
+            m_barra->setText(T("A gravação não começou: o RetroArch não conseguiu gravar o vídeo."));
+            QMessageBox::warning(this, windowTitle(),
+                                 T("A gravação não começou: o RetroArch não conseguiu gravar o vídeo.\n\n"
+                                   "Confira em Configurações → Gravação do RetroArch (por exemplo, a gravação pela GPU "
+                                   "falha quando a janela tem largura ou altura ímpar)."));
+        }
+    } else {
+        // Gravando (pelo botão ou pela tecla dentro do jogo): o vídeo mais novo está crescendo?
+        const QFileInfoList l = videos(pastaGravacoes());
+        const bool cresce = !l.isEmpty() && l.first().size() > 0 && l.first().lastModified().msecsTo(QDateTime::currentDateTime()) < 4000;
+        if (m_gravacao == Gravacao::Gravando && !cresce) {
+            m_gravacao = Gravacao::Parada;
+            m_gravacaoUltima = m_gravacaoArquivo;
+        } else if (m_gravacao == Gravacao::Parada && cresce && l.first().absoluteFilePath() != m_gravacaoUltima) {
+            m_gravacao = Gravacao::Gravando;
+            m_gravacaoArquivo = l.first().absoluteFilePath();
+            m_gravacaoInicio = l.first().birthTime().isValid() ? l.first().birthTime().toMSecsSinceEpoch() : agora;
+        }
+    }
+    if (m_gravacao != antes || m_gravacao == Gravacao::Gravando) mostrarGravacao();
+}
+
+void Janela::mostrarGravacao() {
+    const QString chave = QStringLiteral("input_recording_toggle");
+    switch (m_gravacao) {
+    case Gravacao::Parada:
+        m_gravar->setIcon(QIcon::fromTheme(QStringLiteral("media-record")));
+        m_gravar->setText(textoComTecla(T("⏺ Gravar vídeo"), chave));
+        m_gravar->setStyleSheet({});
+        break;
+    case Gravacao::Iniciando:
+        m_gravar->setText(T("Iniciando gravação…"));
+        m_gravar->setStyleSheet(QStringLiteral("color: #c62828;"));
+        break;
+    case Gravacao::Gravando: {
+        const qint64 s = qMax<qint64>(0, (QDateTime::currentMSecsSinceEpoch() - m_gravacaoInicio) / 1000);
+        m_gravar->setIcon(QIcon::fromTheme(QStringLiteral("media-playback-stop")));
+        m_gravar->setText(textoComTecla(T("⏹ Parar gravação — %1").arg(QStringLiteral("%1:%2").arg(s / 60).arg(s % 60, 2, 10, QLatin1Char('0'))), chave));
+        m_gravar->setStyleSheet(QStringLiteral("color: white; background-color: #c62828; font-weight: bold;"));
+        break;
+    }
+    }
+}
+
 void Janela::registrarTecla(QPushButton *b, const QString &texto, const QString &chave) {
     m_botoesComTecla << BotaoComTecla{b, texto, chave};
 }
@@ -400,22 +508,29 @@ void Janela::atualizarTeclas() {
     qDeleteAll(m_teclas);
     m_teclas.clear();
     for (const BotaoComTecla &b : std::as_const(m_botoesComTecla)) {
+        b.botao->setText(textoComTecla(b.texto, b.chave));
         const QString ra = Ra::valor(b.chave);
-        if (ra.isEmpty() || ra == QLatin1String("nul")) {
-            b.botao->setText(T("%1 (sem tecla)").arg(b.texto));
-            continue;
-        }
+        if (ra.isEmpty() || ra == QLatin1String("nul")) continue;
         const QKeySequence k = teclaQt(ra);
-        const QString nome = nomeDaTecla(ra, k);
         const bool aciona = !k.isEmpty() && podeAcionarNoMenu(ra);
-        b.botao->setText(aciona ? QStringLiteral("%1 (%2)").arg(b.texto, nome)
-                                : T("%1 (%2 no jogo)").arg(b.texto, nome));
         if (!aciona) continue;
         auto *sc = new QShortcut(k, this);
         connect(sc, &QShortcut::activated, b.botao, [bt = b.botao] {
             if (bt->isEnabled()) bt->click();
         });
         m_teclas << sc;
+    }
+    if (m_gravar) {
+        mostrarGravacao();
+        const QString ra = Ra::valor(QStringLiteral("input_recording_toggle"));
+        const QKeySequence k = teclaQt(ra);
+        if (!k.isEmpty() && podeAcionarNoMenu(ra)) {
+            auto *sc = new QShortcut(k, this);
+            connect(sc, &QShortcut::activated, m_gravar, [this] {
+                if (m_gravar->isEnabled()) m_gravar->click();
+            });
+            m_teclas << sc;
+        }
     }
 }
 

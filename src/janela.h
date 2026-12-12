@@ -57,6 +57,16 @@ private:
     /** O botão mostra a tecla do RetroArch (chave do retroarch.cfg) e a tecla aciona o botão. */
     void registrarTecla(QPushButton *b, const QString &texto, const QString &chave);
     void atualizarTeclas();
+    /** Texto do botão com a tecla do RetroArch, como atualizarTeclas() mostra. */
+    QString textoComTecla(const QString &texto, const QString &chave) const;
+    /**
+     * Gravação de vídeo: o RetroArch não diz se está gravando, então o estado vem da pasta de vídeos
+     * (um arquivo novo que cresce = gravando). Chamado a cada segundo.
+     */
+    void acompanharGravacao();
+    void clicarGravar();
+    void mostrarGravacao();
+    QString pastaGravacoes() const;
 
     struct BotaoComTecla {
         QPushButton *botao;
@@ -74,6 +84,11 @@ private:
     QLabel *m_titulo, *m_detalhe;
     QList<QPushButton *> m_soComJogo;
     QPushButton *m_voltar, *m_abrirRa, *m_sairRa;
+    QPushButton *m_gravar = nullptr;
+    enum class Gravacao { Parada, Iniciando, Gravando } m_gravacao = Gravacao::Parada;
+    qint64 m_gravacaoInicio = 0;          // ms desde a época
+    QString m_gravacaoArquivo, m_gravacaoUltima;
+    QStringList m_gravacoesAntes;         // arquivos que já existiam ao pedir para gravar
 
     // Carregar
     QTabWidget *m_abasCarregar;
