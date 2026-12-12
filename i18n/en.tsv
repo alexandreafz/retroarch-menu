@@ -470,10 +470,9 @@ Autor: Alexandre Ferreira · Licença MIT<br>GitHub: %1<br>Página do projeto: %
 Gravar vídeo (liga/desliga)	Record video (on/off)
 Gravar vídeo	Record video
 ⏺ Gravar vídeo	⏺ Record video
-Iniciando gravação…	Starting recording…
-⏹ Parar gravação — %1	⏹ Stop recording — %1
-Começando a gravar…	Starting to record…
 Gravação parada.	Recording stopped.
 Gravação parada. Vídeo salvo em %1	Recording stopped. Video saved to %1
 A gravação não começou: o RetroArch não conseguiu gravar o vídeo.	Recording did not start: RetroArch could not record the video.
 A gravação não começou: o RetroArch não conseguiu gravar o vídeo.\n\nConfira em Configurações → Gravação do RetroArch (por exemplo, a gravação pela GPU falha quando a janela tem largura ou altura ímpar).	Recording did not start: RetroArch could not record the video.\n\nCheck RetroArch's Settings → Recording (for example, GPU recording fails when the window has an odd width or height).
+⏹ Gravando %1 — parar	⏹ Recording %1 — stop
+Gravando. Clique de novo para parar.	Recording. Click again to stop.

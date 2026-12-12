@@ -429,7 +429,7 @@ void Janela::clicarGravar() {
         Ra::comando(QStringLiteral("RECORDING_TOGGLE"));
         m_gravacao = Gravacao::Iniciando;
         m_gravacaoInicio = QDateTime::currentMSecsSinceEpoch();
-        m_barra->setText(T("Começando a gravar…"));
+        m_barra->setText(T("Gravando. Clique de novo para parar."));
     } else {
         Ra::comando(QStringLiteral("RECORDING_TOGGLE"));
         m_gravacao = Gravacao::Parada;
@@ -477,7 +477,7 @@ void Janela::acompanharGravacao() {
             m_gravacaoInicio = l.first().birthTime().isValid() ? l.first().birthTime().toMSecsSinceEpoch() : agora;
         }
     }
-    if (m_gravacao != antes || m_gravacao == Gravacao::Gravando) mostrarGravacao();
+    if (m_gravacao != antes || m_gravacao != Gravacao::Parada) mostrarGravacao();
 }
 
 void Janela::mostrarGravacao() {
@@ -487,14 +487,11 @@ void Janela::mostrarGravacao() {
         m_gravar->setText(T("⏺ Gravar vídeo"));
         m_gravar->setStyleSheet({});
         break;
-    case Gravacao::Iniciando:
-        m_gravar->setText(T("Iniciando gravação…"));
-        m_gravar->setStyleSheet({});
-        break;
+    case Gravacao::Iniciando:   // o RetroArch já está gravando; só falta o vídeo aparecer na pasta
     case Gravacao::Gravando: {
         const qint64 s = qMax<qint64>(0, (QDateTime::currentMSecsSinceEpoch() - m_gravacaoInicio) / 1000);
         m_gravar->setIcon(QIcon::fromTheme(QStringLiteral("media-playback-stop")));
-        m_gravar->setText(T("⏹ Parar gravação — %1").arg(QStringLiteral("%1:%2").arg(s / 60).arg(s % 60, 2, 10, QLatin1Char('0'))));
+        m_gravar->setText(T("⏹ Gravando %1 — parar").arg(QStringLiteral("%1:%2").arg(s / 60).arg(s % 60, 2, 10, QLatin1Char('0'))));
         m_gravar->setStyleSheet({});   // discreto: só o texto diz que vai parar
         break;
     }
