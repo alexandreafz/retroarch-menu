@@ -244,6 +244,8 @@ QWidget *Janela::criarPaginaJogo() {
     m_abrirRa = botao(T("Abrir o RetroArch sem jogo (sem tecla)"), QStringLiteral("org.libretro.RetroArch"));
     m_sairRa = botao(T("Sair do RetroArch"), QStringLiteral("application-exit"));
     m_gravar = botao(T("Gravar vídeo"), QStringLiteral("media-record"));
+    // A largura não acompanha o texto (que muda ao gravar): quem manda é a coluna da grade.
+    m_gravar->setSizePolicy(QSizePolicy::Ignored, m_gravar->sizePolicy().verticalPolicy());
     m_soComJogo = {captura, fecharJogo, m_gravar};
     registrarTecla(captura, T("Captura de tela"), QStringLiteral("input_screenshot"));
     registrarTecla(fecharJogo, T("Fechar o jogo"), QStringLiteral("input_close_content"));
@@ -479,11 +481,10 @@ void Janela::acompanharGravacao() {
 }
 
 void Janela::mostrarGravacao() {
-    const QString chave = QStringLiteral("input_recording_toggle");
     switch (m_gravacao) {
     case Gravacao::Parada:
         m_gravar->setIcon(QIcon::fromTheme(QStringLiteral("media-record")));
-        m_gravar->setText(textoComTecla(T("⏺ Gravar vídeo"), chave));
+        m_gravar->setText(T("⏺ Gravar vídeo"));
         m_gravar->setStyleSheet({});
         break;
     case Gravacao::Iniciando:
@@ -493,7 +494,7 @@ void Janela::mostrarGravacao() {
     case Gravacao::Gravando: {
         const qint64 s = qMax<qint64>(0, (QDateTime::currentMSecsSinceEpoch() - m_gravacaoInicio) / 1000);
         m_gravar->setIcon(QIcon::fromTheme(QStringLiteral("media-playback-stop")));
-        m_gravar->setText(textoComTecla(T("⏹ Parar gravação — %1").arg(QStringLiteral("%1:%2").arg(s / 60).arg(s % 60, 2, 10, QLatin1Char('0'))), chave));
+        m_gravar->setText(T("⏹ Parar gravação — %1").arg(QStringLiteral("%1:%2").arg(s / 60).arg(s % 60, 2, 10, QLatin1Char('0'))));
         m_gravar->setStyleSheet({});   // discreto: só o texto diz que vai parar
         break;
     }
